@@ -1,0 +1,119 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "build.py"
+      - "version.txt"
+      - ".github/workflows/build.yml"
+      - ".github/release-body.md"
+  pull_request:
+    paths:
+      - "src/**"
+      - "build.py"
+      - "version.txt"
+      - ".github/release-body.md"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish under. Leave blank to use v<version.txt>."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build dist/main.lua
+        run: python3 build.py
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-lua
+          path: dist/main.lua
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Determine release tag
+        id: release_tag
+        run: |
+          typed="${{ inputs.tag }}"
+          if [ -n "$typed" ]; then
+            echo "tag=$typed" >> "$GITHUB_OUTPUT"
+          else
+            version="$(tr -d '[:space:]' < version.txt)"
+            echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Delete existing release and tag
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          tag="${{ steps.release_tag.outputs.tag }}"
+          repo="${{ github.repository }}"
+          echo "=== Deleting release/tag: $tag ==="
+
+          # Prefer gh (preinstalled on ubuntu-latest runners).
+          if command -v gh >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag || echo "gh release delete: nothing to delete or failed (continuing)"
+          fi
+
+          # Fallback: delete release by id via API (no multi-line scripts).
+          curl -sS -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${repo}/releases/tags/${tag}" -o /tmp/rel.json || true
+          release_id=$(sed -n 's/.*"id": *\([0-9][0-9]*\).*/\1/p' /tmp/rel.json | head -1)
+          if [ -n "$release_id" ]; then
+            echo "API fallback: deleting release id=$release_id"
+            curl -sS -o /tmp/del_rel.txt -w "DELETE release HTTP %{http_code}\n" -X DELETE \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${repo}/releases/${release_id}" || true
+            cat /tmp/del_rel.txt || true
+          else
+            echo "No release id found for $tag"
+          fi
+
+          # Delete tag ref
+          git tag -d "$tag" 2>/dev/null || true
+          curl -sS -o /tmp/del_tag.txt -w "DELETE tag HTTP %{http_code}\n" -X DELETE \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${repo}/git/refs/tags/${tag}" || true
+          cat /tmp/del_tag.txt || true
+
+          sleep 5
+          echo "=== Delete step done ==="
+
+      - name: Publish release
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag }}
+          name: Dex-Ultra ${{ steps.release_tag.outputs.tag }}
+          body_path: .github/release-body.md
+          files: dist/main.lua
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
