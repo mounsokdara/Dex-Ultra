@@ -1,0 +1,42 @@
+{
+  "checkbox_check": {
+    "codepoint": "U+E000",
+    "char": "\ue000"
+  },
+  "checkbox_middle": {
+    "codepoint": "U+E001",
+    "char": "\ue001"
+  },
+  "gear": {
+    "codepoint": "U+E002",
+    "char": "\ue002"
+  },
+  "info": {
+    "codepoint": "U+E003",
+    "char": "\ue003"
+  },
+  "search_refresh": {
+    "codepoint": "U+E004",
+    "char": "\ue004"
+  },
+  "search_reset": {
+    "codepoint": "U+E005",
+    "char": "\ue005"
+  },
+  "window_close": {
+    "codepoint": "U+E006",
+    "char": "\ue006"
+  },
+  "window_docked": {
+    "codepoint": "U+E007",
+    "char": "\ue007"
+  },
+  "window_minimize": {
+    "codepoint": "U+E008",
+    "char": "\ue008"
+  },
+  "window_restore": {
+    "codepoint": "U+E009",
+    "char": "\ue009"
+  }
+}
