@@ -27,19 +27,6 @@ local function main()
 		local fontVersion = "3"
 		local baseUrl = "https://raw.githubusercontent.com/" .. Main.GitRepoName .. "/main/src/assets/fonts/icons/"
 
-		-- Used when the font can't be loaded (no filesystem / custom asset support, or no network).
-		local fallbackImages = {
-			checkbox_check = "rbxassetid://6401617475",
-			gear = "rbxassetid://6578871732",
-			info = "rbxassetid://6578933307",
-			search_refresh = "rbxassetid://5642310344",
-			search_reset = "rbxassetid://5034718129",
-			window_close = "rbxassetid://5054663650",
-			window_docked = "rbxassetid://5448127505",
-			window_minimize = "rbxassetid://5034768003",
-			window_restore = "rbxassetid://5060023708",
-		}
-
 		local families = {}
 		local failed = {}
 
@@ -89,14 +76,12 @@ local function main()
 		funcs.Set = function(obj, name)
 			local label = obj:FindFirstChild("Glyph")
 			if not getFamily("DexIcons") then
-				obj.Image = fallbackImages[name] or obj.Image
 				if label then
 					label.Visible = false
 				end
 				return
 			end
 
-			obj.Image = ""
 			if not label then
 				label = Instance.new("TextLabel")
 				label.Name = "Glyph"
