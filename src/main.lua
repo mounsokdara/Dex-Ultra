@@ -1410,14 +1410,13 @@ Main = (function()
 		Main.MiscIcons:SetDict({
 			Reference = 0,             Cut = 1,                         Cut_Disabled = 2,      Copy = 3,               Copy_Disabled = 4,    Paste = 5,                Paste_Disabled = 6,
 			Delete = 7,                Delete_Disabled = 8,             Group = 9,             Group_Disabled = 10,    Ungroup = 11,         Ungroup_Disabled = 12,    TeleportTo = 13,
-			Rename = 14,               JumpToParent = 15,               ExploreData = 16,      Save = 17,              CallFunction = 18,    CallRemote = 19,          Undo = 20,
-			Undo_Disabled = 21,        Redo = 22,                       Redo_Disabled = 23,    Expand_Over = 24,       Expand = 25,          Collapse_Over = 26,       Collapse = 27,
-			SelectChildren = 28,       SelectChildren_Disabled = 29,    InsertObject = 30,     ViewScript = 31,        AddStar = 32,         RemoveStar = 33,          Script_Disabled = 34,
-			LocalScript_Disabled = 35, Play = 36,                       Pause = 37,            Rename_Disabled = 38,   Empty = 1000
+			Rename = 14,               JumpToParent = 15,               Save = 17,             Undo = 20,              Redo = 22,            Expand_Over = 24,         Expand = 25,
+			Collapse_Over = 26,        Collapse = 27,                   SelectChildren = 28,   SelectChildren_Disabled = 29,                 InsertObject = 30,        ViewScript = 31,
+			Play = 36,                 Pause = 37,                      Rename_Disabled = 38,  Empty = 1000
 		})
 		Main.LargeIcons = Lib.IconMap.new("rbxassetid://129589545519436",256,256,32,32)
 		Main.LargeIcons:SetDict({
-			Explorer = 0, Properties = 1, Script_Viewer = 2, Watcher = 3, Output = 4, ScriptEdit = 5, Book = 6, Executor = 7, Object = 8, Honey = 9
+			Explorer = 0, Properties = 1, Script_Viewer = 2, Watcher = 3, Book = 6, Executor = 7, Object = 8
 		})
 		
 
