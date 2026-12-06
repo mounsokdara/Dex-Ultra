@@ -45,3 +45,7 @@ Or set the whole label to the font and type only the name:
 label.FontFace = Font.new(familyPath)
 label.Text = "window_close" -- or "close"
 ```
+
+## Class icon fonts (color)
+
+`DexClassNewDark.ttf` and `DexClassVanilla3.ttf` hold the Explorer class icons with their original colors. A font glyph has one color, so each icon is split into color layers: type `<icon name>_<layer>` (for example `part_1`, `part_2`) and color each layer with `TextColor3`. `<icon name>_0` is the full silhouette, used for the outline. The layer colors live in `src/component/ui/ClassGlyphs.lua`. Source artwork: `src/assets/icons/class_newdark.svg` and `class_vanilla3.svg`.
