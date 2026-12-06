@@ -1268,7 +1268,9 @@ local function main()
 				obj.ImageRectOffset = Vector2.new(self.IconSizeX*(index % self.NumX), self.IconSizeY*math.floor(index / self.NumX))
 				local sheet = IconList[Settings.ClassIcon]
 				if sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
-					syncLayers(obj, true)
+					if not Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
+						syncLayers(obj, true)
+					end
 				end
 			end
 		end
@@ -1322,6 +1324,11 @@ local function main()
 				obj.Size = UDim2.new(MapSize.X / funcs.ExplorerIcons.IconSize, 0, MapSize.Y / funcs.ExplorerIcons.IconSize, 0)
 			end
 
+			if Settings.ClassIcon == "NewDark" or Settings.ClassIcon == "Vanilla3" then
+				if Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
+					return
+				end
+			end
 			syncLayers(obj, true)
 		end
 
