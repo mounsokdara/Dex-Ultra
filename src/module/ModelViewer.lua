@@ -155,13 +155,14 @@ local function main()
 		pathLabel.Gui.Size = UDim2.new(1,-1,0,15)
 		pathLabel.Gui.BackgroundTransparency = 1
 		
-		settingsButton = Instance.new("ImageButton",window.GuiElems.Content)
+		settingsButton = Instance.new("TextButton",window.GuiElems.Content)
 		settingsButton.AnchorPoint = Vector2.new(1,0)
 		settingsButton.BackgroundTransparency = 1
+		settingsButton.Text = ""
 		settingsButton.Size = UDim2.new(0,15,0,15)
 		settingsButton.Position = UDim2.new(1,-3,0,3)
-		settingsButton.ImageColor3 = Color3.new(0.2,0.2,0.2)
-		settingsButton.ImageTransparency = 0
+		settingsButton.TextColor3 = Color3.new(0.2,0.2,0.2)
+		settingsButton.TextTransparency = 0
 		Lib.GlyphIcon.Set(settingsButton, "gear")
 		if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
 			settingsButton.Visible = true

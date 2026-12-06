@@ -1268,7 +1268,9 @@ local function main()
 				obj.ImageRectOffset = Vector2.new(self.IconSizeX*(index % self.NumX), self.IconSizeY*math.floor(index / self.NumX))
 				local sheet = IconList[Settings.ClassIcon]
 				if sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
-					if not Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
+					if Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
+						obj.Image = ""
+					else
 						syncLayers(obj, true)
 					end
 				end
@@ -1292,11 +1294,20 @@ local function main()
 		end
 		
 		local ClassNameNoImage = {}
+		-- 0-based cell of a class in the NewDark/Vanilla3 sheets.
+		funcs.GetClassCell = function(self, index)
+			if Settings.ClassIcon == "Vanilla3" then
+				return (self.ExplorerIcons.Icons[index] or 250) - 1
+			end
+			local isService = string.find(index, "Service") and game:GetService(index)
+			return (self.ExplorerIcons.Icons[index] or (isService and self.ExplorerIcons.Icons.Service) or self.ExplorerIcons.Icons.Placeholder) - 1
+		end
+
 		funcs.GetExplorerIcon = function(self, obj, index)
 			if Settings.ClassIcon == "Vanilla3" then
 				obj.Size = UDim2.fromOffset(16, 16)
 
-				index = (self.ExplorerIcons.Icons[index] or 250) - 1
+				index = self:GetClassCell(index)
 				obj.ImageRectOffset = Vector2.new(funcs.ExplorerIcons.IconSize * (index % funcs.ExplorerIcons.Height), funcs.ExplorerIcons.IconSize * math.floor(index / funcs.ExplorerIcons.Height))
 				obj.ImageRectSize = Vector2.new(funcs.ExplorerIcons.IconSize, funcs.ExplorerIcons.IconSize)
 			elseif Settings.ClassIcon == "Old" then
@@ -1308,10 +1319,8 @@ local function main()
 				obj.Position = UDim2.new(-col - (pad * (col + 1) + border) / funcs.ExplorerIcons.IconSize, 0, -row - (pad * (row + 1) + border) / funcs.ExplorerIcons.IconSize, 0)
 				obj.Size = UDim2.new(MapSize.X / funcs.ExplorerIcons.IconSize, 0, MapSize.Y / funcs.ExplorerIcons.IconSize, 0)
 			elseif Settings.ClassIcon == "NewLight" or Settings.ClassIcon == "NewDark" then
-				local isService = string.find(index, "Service") and game:GetService(index)
-				
 				obj.Size = UDim2.fromOffset(16, 16)
-				index = (self.ExplorerIcons.Icons[index] or (isService and self.ExplorerIcons.Icons.Service) or self.ExplorerIcons.Icons.Placeholder) - 1
+				index = self:GetClassCell(index)
 				obj.ImageRectOffset = Vector2.new(funcs.ExplorerIcons.IconSize * (index % funcs.ExplorerIcons.Height), funcs.ExplorerIcons.IconSize * math.floor(index / funcs.ExplorerIcons.Height))
 				obj.ImageRectSize = Vector2.new(funcs.ExplorerIcons.IconSize, funcs.ExplorerIcons.IconSize)
 			else
@@ -1324,15 +1333,14 @@ local function main()
 				obj.Size = UDim2.new(MapSize.X / funcs.ExplorerIcons.IconSize, 0, MapSize.Y / funcs.ExplorerIcons.IconSize, 0)
 			end
 
-			if Settings.ClassIcon == "NewDark" or Settings.ClassIcon == "Vanilla3" then
-				if Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
-					return
-				end
-			end
 			syncLayers(obj, true)
 		end
 
 		funcs.DisplayExplorerIcons = function(self, Frame, index)
+			local sheet = Settings.ClassIcon
+			if (sheet == "NewDark" or sheet == "Vanilla3") and Lib.GlyphIcon.SetClass(Frame, sheet, self:GetClassCell(index)) then
+				return
+			end
 			if Frame:FindFirstChild("IconMap") then
 				self:GetExplorerIcon(Frame.IconMap, index)
 			else

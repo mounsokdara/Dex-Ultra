@@ -2572,16 +2572,16 @@ return search]==]
 			{5,"UICorner",{CornerRadius=UDim.new(0,2),Parent={3},}},
 			{6,"UIStroke",{Thickness=1.4,Parent={3},Color=Color3.fromRGB(200,200,200)}},
 			{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.992157,0.992157,0.992157),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-17,0,1),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-			{8,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageColor3=Color3.new(0.2,0.2,0.2),Parent={7},Size=UDim2.new(0,16,0,16),}},
+			{8,"TextLabel",{Text="",RichText=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,TextColor3=Color3.new(0.2,0.2,0.2),Parent={7},Size=UDim2.new(0,16,0,16),}},
 			{9,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.992157,0.992157,0.992157),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,Visible=false,}},
-			{10,"ImageLabel",{ImageColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
+			{10,"TextLabel",{Text="",RichText=true,TextColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
 			{11,"Frame",{BackgroundColor3=Color3.new(0.968627,0.968627,0.968627),BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}},
 			{12,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,23),Size=UDim2.new(1,0,1,-23),}}
 		})
 
 		toolBar = explorerItems.ToolBar
-		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Reset", true).ImageLabel, "search_reset")
-		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Refresh", true).ImageLabel, "search_refresh")
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Reset", true).TextLabel, "search_reset")
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Refresh", true).TextLabel, "search_refresh")
 		treeFrame = explorerItems.List
 
 		Explorer.GuiElems.ToolBar = toolBar

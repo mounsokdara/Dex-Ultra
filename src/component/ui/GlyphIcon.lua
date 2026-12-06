@@ -64,56 +64,35 @@ local function main()
 			return '<font family="' .. getFamily(fontName or "DexIcons") .. '">' .. name .. '</font>'
 		end
 
-		local function sizeGlyph(obj, label)
+		local function sizeGlyph(obj)
 			local height = obj.AbsoluteSize.Y
 			if height <= 0 then
 				height = obj.Size.Y.Offset
 			end
-			label.TextSize = math.max(8, math.floor(height * 1.1 + 0.5))
+			obj.TextSize = math.max(8, math.floor(height * 1.1 + 0.5))
 		end
 
-		-- Shows the named icon on an ImageLabel/ImageButton. Color and transparency keep following the Image properties.
+		-- Shows the named icon on a TextLabel/TextButton. Color and transparency are the label's own TextColor3/TextTransparency.
 		funcs.Set = function(obj, name)
-			local label = obj:FindFirstChild("Glyph")
 			if not getFamily("DexIcons") then
-				if label then
-					label.Visible = false
-				end
+				obj.Text = ""
 				return
 			end
 
-			if not label then
-				label = Instance.new("TextLabel")
-				label.Name = "Glyph"
-				label.BackgroundTransparency = 1
-				label.BorderSizePixel = 0
-				label.Size = UDim2.fromScale(1, 1)
-				label.RichText = true
-				label.TextWrapped = false
-				label.TextXAlignment = Enum.TextXAlignment.Center
-				label.TextYAlignment = Enum.TextYAlignment.Center
-				label.TextColor3 = obj.ImageColor3
-				label.TextTransparency = obj.ImageTransparency
-				label.ZIndex = obj.ZIndex
-				label.Parent = obj
-
-				obj:GetPropertyChangedSignal("ImageColor3"):Connect(function()
-					label.TextColor3 = obj.ImageColor3
-				end)
-				obj:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
-					label.TextTransparency = obj.ImageTransparency
-				end)
+			obj.RichText = true
+			obj.TextWrapped = false
+			obj.Text = funcs.Rich(name)
+			sizeGlyph(obj)
+			if not obj:GetAttribute("GlyphSized") then
+				obj:SetAttribute("GlyphSized", true)
 				obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-					sizeGlyph(obj, label)
+					sizeGlyph(obj)
 				end)
 			end
-			label.Visible = true
-			label.Text = funcs.Rich(name)
-			sizeGlyph(obj, label)
 		end
 
 		local classFonts = {NewDark = "DexClassNewDark", Vanilla3 = "DexClassVanilla3"}
-		local outlineColor = Color3.fromRGB(78, 88, 106)
+		local outlineColor = Color3.fromRGB(24, 32, 48)
 		local decoded = {NewDark = {}, Vanilla3 = {}}
 
 		local function decodeCell(sheet, cell)
@@ -151,7 +130,7 @@ local function main()
 		end
 
 		-- Draws a class icon cell from its color font: a dark silhouette (outline) and one label per color layer.
-		-- Returns false when the sheet has no font or the font couldn't be loaded, so the caller keeps the image.
+		-- obj is any GuiObject (no ImageLabel needed). Returns false when the sheet has no font or it couldn't be loaded.
 		funcs.SetClass = function(obj, sheet, cell)
 			local fontName = classFonts[sheet]
 			if not fontName or not getFamily(fontName) then
@@ -164,7 +143,6 @@ local function main()
 					staleHolder.Visible = false
 					staleHolder:SetAttribute("Cell", nil)
 				end
-				obj.Image = obj:GetAttribute("OrigImage") or obj.Image
 				return false
 			end
 
@@ -178,14 +156,6 @@ local function main()
 				holder.Parent = obj
 			end
 			holder.Visible = true
-			if obj.Image ~= "" then
-				obj:SetAttribute("OrigImage", obj.Image)
-			end
-			obj.Image = ""
-			local layerHolder = obj:FindFirstChild("GlyphLayers")
-			if layerHolder then
-				layerHolder.Visible = false
-			end
 
 			local key = sheet .. cell
 			if holder:GetAttribute("Cell") == key then
@@ -193,7 +163,7 @@ local function main()
 			end
 			holder:SetAttribute("Cell", key)
 
-			local textSize = math.max(8, math.floor((obj.AbsoluteSize.Y > 0 and obj.AbsoluteSize.Y or obj.Size.Y.Offset) + 0.5))
+			local textSize = obj.AbsoluteSize.Y > 0 and math.floor(obj.AbsoluteSize.Y + 0.5) or 16
 			for order = 0, #info.Layers do
 				local label = holder:FindFirstChild("L" .. order) or newGlyphLabel(holder, order)
 				label.Visible = true
@@ -204,7 +174,7 @@ local function main()
 					label.TextTransparency = 0
 					local stroke = label:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", label)
 					stroke.Color = outlineColor
-					stroke.Thickness = 1.5
+					stroke.Thickness = 0.6
 				else
 					label.TextColor3 = info.Layers[order].Color
 					label.TextTransparency = info.Layers[order].Transparency

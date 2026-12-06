@@ -178,11 +178,11 @@ local function main()
 				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(227,227,227),BorderSizePixel=0,Name="TopBar",Parent={2},Size=UDim2.new(1,0,0,20),Text = ""}},
 				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Title",Parent={5},Position=UDim2.new(0,5,0,0),Size=UDim2.new(1,-10,0,20),Text="Window",TextColor3=Color3.new(0,0,0),TextSize=14,TextXAlignment=0}},
 				{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(200,200,200),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Close",Parent={5},Position=UDim2.new(1,-18,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{8,"ImageLabel",{ImageColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={7},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
+				{8,"TextLabel",{Text="",RichText=true,TextColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={7},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
 				{9,"UICorner",{CornerRadius=UDim.new(0,4),Parent={7},}},
 					{9,"UICorner",{CornerRadius=UDim.new(0,4),Parent={2},}},
 				{10,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(200,200,200),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Minimize",Parent={5},Position=UDim2.new(1,-36,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{11,"ImageLabel",{ImageColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={10},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
+				{11,"TextLabel",{Text="",RichText=true,TextColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Parent={10},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
 				{12,"UICorner",{CornerRadius=UDim.new(0,4),Parent={10},}},
 				{13,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1427967925",Name="Outlines",Parent={2},Position=UDim2.new(0,-5,0,-5),ScaleType=1,Size=UDim2.new(1,10,1,10),SliceCenter=Rect.new(6,6,25,25),TileSize=UDim2.new(0,20,0,20),}},
 				{14,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="ResizeControls",Parent={2},Position=UDim2.new(0,-5,0,-5),Size=UDim2.new(1,10,1,10),}},
@@ -198,8 +198,8 @@ local function main()
 
 			local guiMain = gui.Main
 			local guiTopBar = guiMain.TopBar
-			Lib.GlyphIcon.Set(guiTopBar.Close.ImageLabel, "window_close")
-			Lib.GlyphIcon.Set(guiTopBar.Minimize.ImageLabel, "window_minimize")
+			Lib.GlyphIcon.Set(guiTopBar.Close.TextLabel, "window_close")
+			Lib.GlyphIcon.Set(guiTopBar.Minimize.TextLabel, "window_minimize")
 			local guiResizeControls = guiMain.ResizeControls
 			if service.UserInputService.TouchEnabled then
 				local T = 16
@@ -656,7 +656,7 @@ local function main()
 					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
 					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
 				end
-				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, newVal and "window_restore" or "window_minimize")
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.TextLabel, newVal and "window_restore" or "window_minimize")
 			end
 
 			if oldVal ~= newVal then
@@ -699,13 +699,13 @@ local function main()
 				for i,v in pairs(leftSide.Windows) do if v == self then table.remove(leftSide.Windows,i) break end end
 				for i,v in pairs(rightSide.Windows) do if v == self then table.remove(rightSide.Windows,i) break end end
 				if not table.find(visibleWindows,self) then table.insert(visibleWindows,1,self) end
-				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, "window_minimize")
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.TextLabel, "window_minimize")
 				self.Side = nil
 				updateWindows()
 			else
 				self:SetMinimized(false,3)
 				for i,v in pairs(visibleWindows) do if v == self then table.remove(visibleWindows,i) break end end
-				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, "window_docked")
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.TextLabel, "window_docked")
 			end
 		end
 
@@ -772,8 +772,8 @@ local function main()
 
 				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
-				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
-				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
+				self:DoTween(self.GuiElems.Minimize.TextLabel,ti,{TextTransparency = 1})
+				self:DoTween(self.GuiElems.Close.TextLabel,ti,{TextTransparency = 1})
 				Lib.FastWait(0.2)
 				if closeTime ~= self.LastClose then return end
 
@@ -811,8 +811,8 @@ local function main()
 
 				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
-				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
-				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
+				self:DoTween(self.GuiElems.Minimize.TextLabel,ti,{TextTransparency = 1})
+				self:DoTween(self.GuiElems.Close.TextLabel,ti,{TextTransparency = 1})
 				Lib.FastWait(0.2)
 				if closeTime ~= self.LastClose then return end
 
@@ -891,11 +891,11 @@ local function main()
 			window.Closed = false
 			window.LastClose = tick()
 			window.GuiElems.Title.TextTransparency = 0
-			window.GuiElems.Minimize.ImageLabel.ImageTransparency = 0
-			window.GuiElems.Close.ImageLabel.ImageTransparency = 0
+			window.GuiElems.Minimize.TextLabel.TextTransparency = 0
+			window.GuiElems.Close.TextLabel.TextTransparency = 0
 			window.GuiElems.TopBar.BackgroundTransparency = 0
 			window.GuiElems.Outlines.ImageTransparency = 0
-			Lib.GlyphIcon.Set(window.GuiElems.Minimize.ImageLabel, "window_minimize")
+			Lib.GlyphIcon.Set(window.GuiElems.Minimize.TextLabel, "window_minimize")
 			window.GuiElems.Main.Active = true
 			window.GuiElems.Main.Outlines.Visible = true
 			window:SetMinimized(false,3)
