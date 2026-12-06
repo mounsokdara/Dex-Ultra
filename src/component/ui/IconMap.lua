@@ -23,24 +23,11 @@ local function main()
 	return (function()
 		local funcs = {}
 
-		-- Class icons that are drawn white/light gray in their sprite sheet (cell index, 0-based) and vanish on the light UI; they get an outline.
-		local lightIcons = {
-			NewDark = {1,2,3,4,5,6,7,8,9,11,13,16,17,18,19,20,21,22,23,24,26,27,28,29,30,31,33,34,35,36,37,40,41,42,43,44,49,50,59,60,65,66,67,68,69,72,73,75,76,78,79,81,82,84,85,86,87,88,89,90,91,92,94,102,103,105,107,108,109,115,116,117,118,119,120,121,123,125,126,128,130,131,132,133,135,137,138,139,140,142,145,146,147,149,150,153,158,159,160,162,164,165,169,170,171,172,173,177,178,180,181,184,186,189,192,193,194,196,198,199,200,201,204,207,209,210,211,212,218,220,222,223,229,230,231,233,234,238,239,240,241,244,247,249,250,251,253,255,256,257,258,260,261,262,263,264,266,267,268,269,270,271,272,273,274,275,276,278,279,282,283,284,285,286,287,289,291,295,296,297,298,299,300},
-			Vanilla3 = {42,44,49,53,54,64,68,70,74,77,82,83,84,90,93,94,99,104,107,109,110,111,112,113,114,128,133,135,136,138,152,158,171,174,175,182,187,192,195,197,208,223,226,227,239,245,251,252,255,256,257,258,278,281,297,307,309,310,311,323,324,325,331,334,337,357,366,367,369,378,379,386,387,388,389,400,401,407,412,413,428,435,450,454,459,478,489,499,522,524,525,526,535,550,555,556,557,558,559,560,561,562,563,564,565,566,567,568,569,570,571,572,580,582,584,586,593,600},
-		}
-		local lightIconSets = {}
-		for sheetName, list in pairs(lightIcons) do
-			local set = {}
-			for _, cell in ipairs(list) do
-				set[cell] = true
-			end
-			lightIconSets[sheetName] = set
-		end
 		local outlineColor = Color3.fromRGB(78, 88, 106)
 		local noTint = Color3.new(1, 1, 1)
 		local outlineOffsets = {Vector2.new(-1, 0), Vector2.new(1, 0), Vector2.new(0, -1), Vector2.new(0, 1)}
 
-		-- ImageLabels can't be stroked along their shape, so the outline is four dark copies shifted 1px behind the original glyph.
+		-- Every class icon gets an outline. ImageLabels can't be stroked along their shape, so the outline is four dark copies shifted 1px behind the original glyph.
 		local function syncLayers(obj, outlined)
 			local holder = obj:FindFirstChild("GlyphLayers")
 			if not outlined then
@@ -79,17 +66,7 @@ local function main()
 			end
 		end
 
-		local function applyTint(obj, sheetName, columns, cellSize)
-			obj.ImageColor3 = noTint
-			local set = lightIconSets[sheetName]
-			if not set then
-				syncLayers(obj, false)
-				return
-			end
-			local offset = obj.ImageRectOffset
-			local cell = math.floor(offset.Y / cellSize) * columns + math.floor(offset.X / cellSize)
-			syncLayers(obj, set[cell] == true)
-		end
+
 		local IconList = {
 			Old = {
 				MapId = 483448923,
@@ -1291,7 +1268,7 @@ local function main()
 				obj.ImageRectOffset = Vector2.new(self.IconSizeX*(index % self.NumX), self.IconSizeY*math.floor(index / self.NumX))
 				local sheet = IconList[Settings.ClassIcon]
 				if sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
-					applyTint(obj, Settings.ClassIcon, self.NumX, self.IconSizeX)
+					syncLayers(obj, true)
 				end
 			end
 		end
@@ -1345,7 +1322,7 @@ local function main()
 				obj.Size = UDim2.new(MapSize.X / funcs.ExplorerIcons.IconSize, 0, MapSize.Y / funcs.ExplorerIcons.IconSize, 0)
 			end
 
-			applyTint(obj, Settings.ClassIcon, funcs.ExplorerIcons.Height, funcs.ExplorerIcons.IconSize)
+			syncLayers(obj, true)
 		end
 
 		funcs.DisplayExplorerIcons = function(self, Frame, index)
