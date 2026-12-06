@@ -96,6 +96,7 @@ local function main()
 			end
 		end
 
+		Lib.GlyphIcon.Set(filler.checkmark2, "checkbox_check")
 		self.Gui = checkbox
 		self.GuiElems = {
 			Top = filler.top,

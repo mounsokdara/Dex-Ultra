@@ -1014,6 +1014,8 @@ local function main()
 	-- Pass Lib so ScrollBar can bind Lib.CheckMouseInGui / CreateArrow at Main() time.
 	Lib.IconMap = Main.LoadModule("IconMap", Lib)
 
+	Lib.GlyphIcon = Main.LoadModule("GlyphIcon", Lib)
+
 	Lib.ScrollBar = Main.LoadModule("ScrollBar", Lib)
 
 	Lib.Window = Main.LoadModule("Window", Lib)

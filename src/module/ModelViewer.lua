@@ -160,9 +160,9 @@ local function main()
 		settingsButton.BackgroundTransparency = 1
 		settingsButton.Size = UDim2.new(0,15,0,15)
 		settingsButton.Position = UDim2.new(1,-3,0,3)
-		settingsButton.Image = "rbxassetid://6578871732"
 		settingsButton.ImageColor3 = Color3.new(0.2,0.2,0.2)
 		settingsButton.ImageTransparency = 0
+		Lib.GlyphIcon.Set(settingsButton, "gear")
 		if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
 			settingsButton.Visible = true
 		else

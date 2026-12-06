@@ -2580,6 +2580,8 @@ return search]==]
 		})
 
 		toolBar = explorerItems.ToolBar
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Reset", true).ImageLabel, "search_reset")
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Refresh", true).ImageLabel, "search_refresh")
 		treeFrame = explorerItems.List
 
 		Explorer.GuiElems.ToolBar = toolBar

@@ -198,6 +198,8 @@ local function main()
 
 			local guiMain = gui.Main
 			local guiTopBar = guiMain.TopBar
+			Lib.GlyphIcon.Set(guiTopBar.Close.ImageLabel, "window_close")
+			Lib.GlyphIcon.Set(guiTopBar.Minimize.ImageLabel, "window_minimize")
 			local guiResizeControls = guiMain.ResizeControls
 			if service.UserInputService.TouchEnabled then
 				local T = 16
@@ -654,7 +656,7 @@ local function main()
 					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
 					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
 				end
-				self.GuiElems.Minimize.ImageLabel.Image = newVal and "rbxassetid://5060023708" or "rbxassetid://5034768003"
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, newVal and "window_restore" or "window_minimize")
 			end
 
 			if oldVal ~= newVal then
@@ -697,13 +699,13 @@ local function main()
 				for i,v in pairs(leftSide.Windows) do if v == self then table.remove(leftSide.Windows,i) break end end
 				for i,v in pairs(rightSide.Windows) do if v == self then table.remove(rightSide.Windows,i) break end end
 				if not table.find(visibleWindows,self) then table.insert(visibleWindows,1,self) end
-				self.GuiElems.Minimize.ImageLabel.Image = "rbxassetid://5034768003"
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, "window_minimize")
 				self.Side = nil
 				updateWindows()
 			else
 				self:SetMinimized(false,3)
 				for i,v in pairs(visibleWindows) do if v == self then table.remove(visibleWindows,i) break end end
-				self.GuiElems.Minimize.ImageLabel.Image = "rbxassetid://5448127505"
+				Lib.GlyphIcon.Set(self.GuiElems.Minimize.ImageLabel, "window_docked")
 			end
 		end
 
@@ -893,7 +895,7 @@ local function main()
 			window.GuiElems.Close.ImageLabel.ImageTransparency = 0
 			window.GuiElems.TopBar.BackgroundTransparency = 0
 			window.GuiElems.Outlines.ImageTransparency = 0
-			window.GuiElems.Minimize.ImageLabel.Image = "rbxassetid://5034768003"
+			Lib.GlyphIcon.Set(window.GuiElems.Minimize.ImageLabel, "window_minimize")
 			window.GuiElems.Main.Active = true
 			window.GuiElems.Main.Outlines.Visible = true
 			window:SetMinimized(false,3)

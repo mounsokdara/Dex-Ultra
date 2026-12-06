@@ -1852,6 +1852,8 @@ local function main()
 		window:SetTitle("Properties")
 
 		toolBar = guiItems.ToolBar
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Reset", true).ImageLabel, "search_reset")
+		Lib.GlyphIcon.Set(toolBar:FindFirstChild("Refresh", true).ImageLabel, "search_refresh")
 		propsFrame = guiItems.List
 
 		Properties.GuiElems.ToolBar = toolBar

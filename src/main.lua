@@ -1253,6 +1253,8 @@ Main = (function()
 		Main.MainGuiOpen = false
 
 		local openButton = gui.OpenButton
+		Lib.GlyphIcon.Set(openButton.MainFrame.BottomFrame.Settings.Icon, "gear")
+		Lib.GlyphIcon.Set(openButton.MainFrame.BottomFrame.Information.Icon, "info")
 		openButton.BackgroundTransparency = 0.2
 		openButton.MainFrame.Size = UDim2.new(0,0,0,0)
 		openButton.MainFrame.Visible = false
