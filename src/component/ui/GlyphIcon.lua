@@ -93,7 +93,6 @@ local function main()
 
 		local sheetFonts = {NewDark = "DexClassNewDark", Vanilla3 = "DexClassVanilla3", Misc = "DexMisc", Large = "DexLarge"}
 		local cellSizes = {NewDark = 16, Vanilla3 = 16, Misc = 16, Large = 32}
-		local outlineColor = Color3.fromRGB(92, 102, 120)
 		local decoded = {NewDark = {}, Vanilla3 = {}, Misc = {}, Large = {}}
 		local hostState = setmetatable({}, {__mode = "k"})
 
@@ -148,17 +147,9 @@ local function main()
 					label.TextTransparency = 1 - (1 - layer.Transparency) * (1 - fade)
 				end
 			end
-			local outline = holder:FindFirstChild("L0")
-			if outline then
-				outline.TextTransparency = fade
-				local stroke = outline:FindFirstChildOfClass("UIStroke")
-				if stroke then
-					stroke.Transparency = fade
-				end
-			end
 		end
 
-		-- Draws an icon cell of a sheet from its color font: one label per color layer, plus a dark silhouette outline for class icons.
+		-- Draws an icon cell of a sheet from its color font: one label per color layer.
 		-- obj is any GuiObject. Returns false when the sheet has no font, the font couldn't be loaded, or the cell is empty.
 		funcs.SetCell = function(obj, sheet, cell)
 			local fontName = sheetFonts[sheet]
@@ -198,23 +189,16 @@ local function main()
 			local key = sheet .. cell
 			if holder:GetAttribute("Cell") ~= key then
 				holder:SetAttribute("Cell", key)
-				local outlined = sheet == "NewDark" or sheet == "Vanilla3"
 				local textSize = obj.AbsoluteSize.Y > 0 and math.floor(obj.AbsoluteSize.Y + 0.5) or cellSizes[sheet]
-				for order = outlined and 0 or 1, #info.Layers do
+				for order = 1, #info.Layers do
 					local label = holder:FindFirstChild("L" .. order) or newGlyphLabel(holder, order)
 					label.Visible = true
 					label.TextSize = textSize
 					label.Text = funcs.Rich(info.Name .. "_" .. order, fontName)
-					if order == 0 then
-						label.TextColor3 = outlineColor
-						local stroke = label:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", label)
-						stroke.Color = outlineColor
-						stroke.Thickness = 0.6
-					end
 				end
 				for _, child in ipairs(holder:GetChildren()) do
 					local order = tonumber(string.match(child.Name, "^L(%d+)$"))
-					if order and (order > #info.Layers or (order == 0 and not outlined)) then
+					if order and order > #info.Layers then
 						child.Visible = false
 					end
 				end

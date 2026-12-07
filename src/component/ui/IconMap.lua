@@ -23,50 +23,6 @@ local function main()
 	return (function()
 		local funcs = {}
 
-		local outlineColor = Color3.fromRGB(78, 88, 106)
-		local noTint = Color3.new(1, 1, 1)
-		local outlineOffsets = {Vector2.new(-1, 0), Vector2.new(1, 0), Vector2.new(0, -1), Vector2.new(0, 1)}
-
-		-- Every class icon gets an outline. ImageLabels can't be stroked along their shape, so the outline is four dark copies shifted 1px behind the original glyph.
-		local function syncLayers(obj, outlined)
-			local holder = obj:FindFirstChild("GlyphLayers")
-			if not outlined then
-				if holder then
-					holder.Visible = false
-				end
-				obj.ImageTransparency = 0
-				return
-			end
-			if not holder then
-				holder = Instance.new("Frame")
-				holder.Name = "GlyphLayers"
-				holder.BackgroundTransparency = 1
-				holder.Size = UDim2.fromScale(1, 1)
-				for i = 1, #outlineOffsets + 1 do
-					local layer = Instance.new("ImageLabel")
-					layer.Name = i <= #outlineOffsets and "Outline" or "Glyph"
-					layer.BackgroundTransparency = 1
-					layer.Size = UDim2.fromScale(1, 1)
-					layer.ZIndex = i
-					local offset = outlineOffsets[i]
-					if offset then
-						layer.Position = UDim2.fromOffset(offset.X, offset.Y)
-					end
-					layer.Parent = holder
-				end
-				holder.Parent = obj
-			end
-			holder.Visible = true
-			obj.ImageTransparency = 1
-			for _, layer in ipairs(holder:GetChildren()) do
-				layer.Image = obj.Image
-				layer.ImageRectOffset = obj.ImageRectOffset
-				layer.ImageRectSize = obj.ImageRectSize
-				layer.ImageColor3 = layer.Name == "Glyph" and noTint or outlineColor
-			end
-		end
-
-
 		local IconList = {
 			Old = {
 				MapId = 483448923,
@@ -1275,8 +1231,6 @@ local function main()
 				elseif sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
 					if Lib.GlyphIcon.SetCell(obj, Settings.ClassIcon, index) then
 						obj.Image = ""
-					else
-						syncLayers(obj, true)
 					end
 				end
 			end
@@ -1337,8 +1291,6 @@ local function main()
 				obj.Position = UDim2.new(-col - (pad * (col + 1) + border) / funcs.ExplorerIcons.IconSize, 0, -row - (pad * (row + 1) + border) / funcs.ExplorerIcons.IconSize, 0)
 				obj.Size = UDim2.new(MapSize.X / funcs.ExplorerIcons.IconSize, 0, MapSize.Y / funcs.ExplorerIcons.IconSize, 0)
 			end
-
-			syncLayers(obj, true)
 		end
 
 		funcs.DisplayExplorerIcons = function(self, Frame, index)
