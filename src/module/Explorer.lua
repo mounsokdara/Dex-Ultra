@@ -2317,9 +2317,14 @@ return search]==]
 			{2,"Frame",{BackgroundColor3=Color3.new(0.04313725605607,0.35294118523598,0.68627452850342),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Name="Indent",Parent={1},Position=UDim2.new(0,20,0,0),Size=UDim2.new(1,-20,1,0),}},
 			{3,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-26,1,0),Text="Workspace",TextColor3=Color3.new(0,0,0),TextSize=14,TextXAlignment=0,}},
 			{4,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0,0),Size=UDim2.new(0,20,0,20),Text="",TextSize=14,}},
-			{5,"ImageLabel",{ImageColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0,2,0,2),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
+			{5,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Icon",Parent={4},Position=UDim2.new(0,2,0,2),Size=UDim2.new(0,16,0,16),}},
 			{6,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Icon",Parent={2},Position=UDim2.new(0,4,0,2),Size=UDim2.new(0,16,0,16),}},
 		})
+		for _, descendant in ipairs(entryTemplate:GetDescendants()) do
+			if descendant.Name == "Icon" and descendant:IsA("Frame") then
+				descendant:SetAttribute("GlyphTint", Color3.new(0.2, 0.2, 0.2))
+			end
+		end
 
 		local sys = Lib.ClickSystem.new()
 		sys.AllowedButtons = {1,2}

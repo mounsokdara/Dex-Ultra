@@ -1216,6 +1216,19 @@ local function main()
 		end
 
 		funcs.Display = function(self,obj,index)
+			local isImage = obj:IsA("ImageLabel") or obj:IsA("ImageButton")
+			local fontSheet = self.NumX and ((string.find(tostring(self.MapId), "6511490623", 1, true) and "Misc") or (string.find(tostring(self.MapId), "129589545519436", 1, true) and "Large"))
+			if fontSheet then
+				if Lib.GlyphIcon.SetCell(obj, fontSheet, index) then
+					if isImage then
+						obj.Image = ""
+					end
+					return
+				end
+				if not isImage then
+					return
+				end
+			end
 			obj.Image = self.MapId
 			obj.ImageRectSize = Vector2.new(self.IconSizeX, self.IconSizeY)
 			if not self.NumX then
@@ -1223,12 +1236,7 @@ local function main()
 			else
 				obj.ImageRectOffset = Vector2.new(self.IconSizeX*(index % self.NumX), self.IconSizeY*math.floor(index / self.NumX))
 				local sheet = IconList[Settings.ClassIcon]
-				local fontSheet = (string.find(tostring(self.MapId), "6511490623", 1, true) and "Misc") or (string.find(tostring(self.MapId), "129589545519436", 1, true) and "Large")
-				if fontSheet then
-					if Lib.GlyphIcon.SetCell(obj, fontSheet, index) then
-						obj.Image = ""
-					end
-				elseif sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
+				if sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
 					if Lib.GlyphIcon.SetCell(obj, Settings.ClassIcon, index) then
 						obj.Image = ""
 					end

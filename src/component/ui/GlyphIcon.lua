@@ -136,7 +136,7 @@ local function main()
 			if not state then
 				return
 			end
-			local tint, fade = Color3.new(1, 1, 1), 0
+			local tint, fade = obj:GetAttribute("GlyphTint") or Color3.new(1, 1, 1), 0
 			if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
 				tint, fade = obj.ImageColor3, obj.ImageTransparency
 			end

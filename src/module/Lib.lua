@@ -2757,13 +2757,14 @@ local function main()
 									press, pressStart = p, p.Position
 								end
 							else
-								if (press.Position - pressStart).Magnitude > 12 then
+								-- Moving the finger means the list is being scrolled, not tapped.
+								if (press.Position - pressStart).Magnitude > 8 then
 									return
 								end
 								local st = press.UserInputState
 								if st == Enum.UserInputState.End or st == Enum.UserInputState.Cancel then break end
 							end
-							if tick() - t0 >= 0.12 then break end
+							if tick() - t0 >= 0.25 then break end
 							task.wait()
 						end
 						self["OnDown"]:Fire(item,combo,button)
