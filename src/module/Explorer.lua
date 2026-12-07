@@ -2320,11 +2320,8 @@ return search]==]
 			{5,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Icon",Parent={4},Position=UDim2.new(0,2,0,2),Size=UDim2.new(0,16,0,16),}},
 			{6,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Icon",Parent={2},Position=UDim2.new(0,4,0,2),Size=UDim2.new(0,16,0,16),}},
 		})
-		for _, descendant in ipairs(entryTemplate:GetDescendants()) do
-			if descendant.Name == "Icon" and descendant:IsA("Frame") then
-				descendant:SetAttribute("GlyphTint", Color3.new(0.2, 0.2, 0.2))
-			end
-		end
+		-- Only the expand arrow is tinted dark; the class icon keeps its own colors.
+		entryTemplate.Indent.Expand.Icon:SetAttribute("GlyphTint", Color3.new(0.2, 0.2, 0.2))
 
 		local sys = Lib.ClickSystem.new()
 		sys.AllowedButtons = {1,2}
