@@ -93,7 +93,7 @@ local function main()
 
 		local sheetFonts = {NewDark = "DexClassNewDark", Vanilla3 = "DexClassVanilla3", Misc = "DexMisc", Large = "DexLarge"}
 		local cellSizes = {NewDark = 16, Vanilla3 = 16, Misc = 16, Large = 32}
-		local outlineColor = Color3.fromRGB(24, 32, 48)
+		local outlineColor = Color3.fromRGB(92, 102, 120)
 		local decoded = {NewDark = {}, Vanilla3 = {}, Misc = {}, Large = {}}
 		local hostState = setmetatable({}, {__mode = "k"})
 
