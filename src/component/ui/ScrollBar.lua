@@ -410,7 +410,7 @@ local function main()
 
 			moveCon = user.InputChanged:Connect(function(inp)
 				if not Lib.TrackerMoved(tracker, inp) then return end
-				if self.TouchScrollLocked or (Explorer and Explorer.Dragging) then return end
+				if self.TouchScrollLocked or Lib.DragActive then return end
 				local pos = inp.Position
 				local now = tick()
 				local dt = now - lastTime

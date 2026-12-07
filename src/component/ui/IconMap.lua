@@ -1267,8 +1267,13 @@ local function main()
 			else
 				obj.ImageRectOffset = Vector2.new(self.IconSizeX*(index % self.NumX), self.IconSizeY*math.floor(index / self.NumX))
 				local sheet = IconList[Settings.ClassIcon]
-				if sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
-					if Lib.GlyphIcon.SetClass(obj, Settings.ClassIcon, index) then
+				local fontSheet = (string.find(tostring(self.MapId), "6511490623", 1, true) and "Misc") or (string.find(tostring(self.MapId), "129589545519436", 1, true) and "Large")
+				if fontSheet then
+					if Lib.GlyphIcon.SetCell(obj, fontSheet, index) then
+						obj.Image = ""
+					end
+				elseif sheet and string.find(tostring(self.MapId), tostring(sheet.MapId), 1, true) then
+					if Lib.GlyphIcon.SetCell(obj, Settings.ClassIcon, index) then
 						obj.Image = ""
 					else
 						syncLayers(obj, true)
@@ -1338,7 +1343,7 @@ local function main()
 
 		funcs.DisplayExplorerIcons = function(self, Frame, index)
 			local sheet = Settings.ClassIcon
-			if (sheet == "NewDark" or sheet == "Vanilla3") and Lib.GlyphIcon.SetClass(Frame, sheet, self:GetClassCell(index)) then
+			if (sheet == "NewDark" or sheet == "Vanilla3") and Lib.GlyphIcon.SetCell(Frame, sheet, self:GetClassCell(index)) then
 				return
 			end
 			if Frame:FindFirstChild("IconMap") then

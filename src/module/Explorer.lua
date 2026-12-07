@@ -501,6 +501,7 @@ local function main()
 			end
 		end
 		Explorer.Dragging = true
+		Lib.DragActive = true
 
 		local dragTree = treeFrame:Clone()
 		dragTree:ClearAllChildren()
@@ -571,6 +572,23 @@ local function main()
 		end
 		move()
 
+		-- Dragging must not pan the list with the same finger; instead scroll slowly while the pointer rests at the top/bottom edge.
+		task.spawn(function()
+			while Explorer.Dragging do
+				task.wait(0.12)
+				local _, py = pointerXY()
+				local top = treeFrame.AbsolutePosition.Y
+				local bottom = top + treeFrame.AbsoluteSize.Y
+				if py < top + 20 and scrollV.Index > 0 then
+					scrollV:ScrollTo(scrollV.Index - 1)
+					move()
+				elseif py > bottom - 20 and py < bottom + 40 then
+					scrollV:ScrollTo(scrollV.Index + 1)
+					move()
+				end
+			end
+		end)
+
 		local input = service.UserInputService
 		local mouseEvent,releaseEvent
 
@@ -587,6 +605,7 @@ local function main()
 				newGui:Destroy()
 				dragOutline:Destroy()
 				Explorer.Dragging = false
+				Lib.DragActive = false
 
 				for i = 1,#listEntries do
 					if inGui(listEntries[i]) then
@@ -2299,7 +2318,7 @@ return search]==]
 			{3,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-26,1,0),Text="Workspace",TextColor3=Color3.new(0,0,0),TextSize=14,TextXAlignment=0,}},
 			{4,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0,0),Size=UDim2.new(0,20,0,20),Text="",TextSize=14,}},
 			{5,"ImageLabel",{ImageColor3=Color3.new(0.2,0.2,0.2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0,2,0,2),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-			{6,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={2},Position=UDim2.new(0,4,0,2),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
+			{6,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Icon",Parent={2},Position=UDim2.new(0,4,0,2),Size=UDim2.new(0,16,0,16),}},
 		})
 
 		local sys = Lib.ClickSystem.new()

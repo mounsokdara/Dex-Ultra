@@ -91,9 +91,11 @@ local function main()
 			end
 		end
 
-		local classFonts = {NewDark = "DexClassNewDark", Vanilla3 = "DexClassVanilla3"}
+		local sheetFonts = {NewDark = "DexClassNewDark", Vanilla3 = "DexClassVanilla3", Misc = "DexMisc", Large = "DexLarge"}
+		local cellSizes = {NewDark = 16, Vanilla3 = 16, Misc = 16, Large = 32}
 		local outlineColor = Color3.fromRGB(24, 32, 48)
-		local decoded = {NewDark = {}, Vanilla3 = {}}
+		local decoded = {NewDark = {}, Vanilla3 = {}, Misc = {}, Large = {}}
+		local hostState = setmetatable({}, {__mode = "k"})
 
 		local function decodeCell(sheet, cell)
 			local info = decoded[sheet][cell]
@@ -129,16 +131,43 @@ local function main()
 			return label
 		end
 
-		-- Draws a class icon cell from its color font: a dark silhouette (outline) and one label per color layer.
-		-- obj is any GuiObject (no ImageLabel needed). Returns false when the sheet has no font or it couldn't be loaded.
-		funcs.SetClass = function(obj, sheet, cell)
-			local fontName = classFonts[sheet]
+		-- The icon layers keep their own colors, multiplied by the host's ImageColor3 / ImageTransparency like the old bitmap icons were.
+		local function applyColors(obj, holder)
+			local state = hostState[holder]
+			if not state then
+				return
+			end
+			local tint, fade = Color3.new(1, 1, 1), 0
+			if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+				tint, fade = obj.ImageColor3, obj.ImageTransparency
+			end
+			for order, layer in ipairs(state.Layers) do
+				local label = holder:FindFirstChild("L" .. order)
+				if label then
+					label.TextColor3 = Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B)
+					label.TextTransparency = 1 - (1 - layer.Transparency) * (1 - fade)
+				end
+			end
+			local outline = holder:FindFirstChild("L0")
+			if outline then
+				outline.TextTransparency = fade
+				local stroke = outline:FindFirstChildOfClass("UIStroke")
+				if stroke then
+					stroke.Transparency = fade
+				end
+			end
+		end
+
+		-- Draws an icon cell of a sheet from its color font: one label per color layer, plus a dark silhouette outline for class icons.
+		-- obj is any GuiObject. Returns false when the sheet has no font, the font couldn't be loaded, or the cell is empty.
+		funcs.SetCell = function(obj, sheet, cell)
+			local fontName = sheetFonts[sheet]
 			if not fontName or not getFamily(fontName) then
 				return false
 			end
 			local info = decodeCell(sheet, cell)
 			if not info then
-				local staleHolder = obj:FindFirstChild("ClassGlyph")
+				local staleHolder = obj:FindFirstChild("GlyphCell")
 				if staleHolder then
 					staleHolder.Visible = false
 					staleHolder:SetAttribute("Cell", nil)
@@ -146,46 +175,51 @@ local function main()
 				return false
 			end
 
-			local holder = obj:FindFirstChild("ClassGlyph")
+			local holder = obj:FindFirstChild("GlyphCell")
 			if not holder then
 				holder = Instance.new("Frame")
-				holder.Name = "ClassGlyph"
+				holder.Name = "GlyphCell"
 				holder.BackgroundTransparency = 1
 				holder.Size = UDim2.fromScale(1, 1)
 				holder.ZIndex = obj.ZIndex
 				holder.Parent = obj
+				if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+					obj:GetPropertyChangedSignal("ImageColor3"):Connect(function()
+						applyColors(obj, holder)
+					end)
+					obj:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
+						applyColors(obj, holder)
+					end)
+				end
 			end
 			holder.Visible = true
+			hostState[holder] = info
 
 			local key = sheet .. cell
-			if holder:GetAttribute("Cell") == key then
-				return true
-			end
-			holder:SetAttribute("Cell", key)
-
-			local textSize = obj.AbsoluteSize.Y > 0 and math.floor(obj.AbsoluteSize.Y + 0.5) or 16
-			for order = 0, #info.Layers do
-				local label = holder:FindFirstChild("L" .. order) or newGlyphLabel(holder, order)
-				label.Visible = true
-				label.TextSize = textSize
-				label.Text = funcs.Rich(info.Name .. "_" .. order, fontName)
-				if order == 0 then
-					label.TextColor3 = outlineColor
-					label.TextTransparency = 0
-					local stroke = label:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", label)
-					stroke.Color = outlineColor
-					stroke.Thickness = 0.6
-				else
-					label.TextColor3 = info.Layers[order].Color
-					label.TextTransparency = info.Layers[order].Transparency
+			if holder:GetAttribute("Cell") ~= key then
+				holder:SetAttribute("Cell", key)
+				local outlined = sheet == "NewDark" or sheet == "Vanilla3"
+				local textSize = obj.AbsoluteSize.Y > 0 and math.floor(obj.AbsoluteSize.Y + 0.5) or cellSizes[sheet]
+				for order = outlined and 0 or 1, #info.Layers do
+					local label = holder:FindFirstChild("L" .. order) or newGlyphLabel(holder, order)
+					label.Visible = true
+					label.TextSize = textSize
+					label.Text = funcs.Rich(info.Name .. "_" .. order, fontName)
+					if order == 0 then
+						label.TextColor3 = outlineColor
+						local stroke = label:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", label)
+						stroke.Color = outlineColor
+						stroke.Thickness = 0.6
+					end
+				end
+				for _, child in ipairs(holder:GetChildren()) do
+					local order = tonumber(string.match(child.Name, "^L(%d+)$"))
+					if order and (order > #info.Layers or (order == 0 and not outlined)) then
+						child.Visible = false
+					end
 				end
 			end
-			for _, child in ipairs(holder:GetChildren()) do
-				local order = tonumber(string.match(child.Name, "^L(%d+)$"))
-				if order and order > #info.Layers then
-					child.Visible = false
-				end
-			end
+			applyColors(obj, holder)
 			return true
 		end
 
