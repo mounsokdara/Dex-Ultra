@@ -379,10 +379,18 @@ local function main()
 			b.BackgroundTransparency = 0.2
 			b.BorderSizePixel = 0
 			b.AutoButtonColor = false
-			b.Text = name
+			b.Text = ""
 			b.Font = Enum.Font.SourceSansSemibold
 			b.TextSize = 14
 			b.TextColor3 = Color3.new(0,0,0)
+
+			local icon = Instance.new("Frame")
+			icon.Name = "Icon"
+			icon.AnchorPoint = Vector2.new(0.5,0.5)
+			icon.Position = UDim2.new(0.5,0,0.5,0)
+			icon.Size = UDim2.new(0,20,0,20)
+			icon.BackgroundTransparency = 1
+			icon.Parent = b
 
 			local corner = Instance.new("UICorner")
 			corner.CornerRadius = UDim.new(0,4)
@@ -422,8 +430,13 @@ local function main()
 		local function update()
 			Lib.SetDisabled(undo, not H.CanUndo())
 			Lib.SetDisabled(redo, not H.CanRedo())
-			undo.TextColor3 = H.CanUndo() and Color3.new(0,0,0) or Color3.fromRGB(150,150,150)
-			redo.TextColor3 = H.CanRedo() and Color3.new(0,0,0) or Color3.fromRGB(150,150,150)
+			-- Misc sheet: 20/21 = undo enabled/disabled, 22/23 = redo enabled/disabled
+			if not Lib.GlyphIcon.SetCell(undo.Icon, "Misc", H.CanUndo() and 20 or 21) then
+				undo.Text = "Undo"
+			end
+			if not Lib.GlyphIcon.SetCell(redo.Icon, "Misc", H.CanRedo() and 22 or 23) then
+				redo.Text = "Redo"
+			end
 		end
 		H.OnChange(update)
 		update()

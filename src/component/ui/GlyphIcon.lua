@@ -59,9 +59,18 @@ local function main()
 			return families[fontName]
 		end
 
-		-- Icons are typed by name; the font turns the name into the glyph (ligature).
-		funcs.Rich = function(name, fontName)
-			return '<font family="' .. getFamily(fontName or "DexIcons") .. '">' .. name .. '</font>'
+		-- The font is applied through FontFace (a <font family> rich-text tag doesn't pick up custom font files),
+		-- and icons are typed by name: the font turns the name into the glyph (ligature).
+		local faces = {}
+		local function getFace(fontName)
+			if not faces[fontName] then
+				local family = getFamily(fontName)
+				if not family then
+					return nil
+				end
+				faces[fontName] = Font.new(family)
+			end
+			return faces[fontName]
 		end
 
 		local function sizeGlyph(obj)
@@ -79,9 +88,10 @@ local function main()
 				return
 			end
 
-			obj.RichText = true
+			obj.RichText = false
 			obj.TextWrapped = false
-			obj.Text = funcs.Rich(name)
+			obj.FontFace = getFace("DexIcons")
+			obj.Text = name
 			sizeGlyph(obj)
 			if not obj:GetAttribute("GlyphSized") then
 				obj:SetAttribute("GlyphSized", true)
@@ -121,7 +131,7 @@ local function main()
 			label.BackgroundTransparency = 1
 			label.BorderSizePixel = 0
 			label.Size = UDim2.fromScale(1, 1)
-			label.RichText = true
+			label.RichText = false
 			label.TextWrapped = false
 			label.TextXAlignment = Enum.TextXAlignment.Center
 			label.TextYAlignment = Enum.TextYAlignment.Center
@@ -194,7 +204,8 @@ local function main()
 					local label = holder:FindFirstChild("L" .. order) or newGlyphLabel(holder, order)
 					label.Visible = true
 					label.TextSize = textSize
-					label.Text = funcs.Rich(info.Name .. "_" .. order, fontName)
+					label.FontFace = getFace(fontName)
+					label.Text = info.Name .. "_" .. order
 				end
 				for _, child in ipairs(holder:GetChildren()) do
 					local order = tonumber(string.match(child.Name, "^L(%d+)$"))

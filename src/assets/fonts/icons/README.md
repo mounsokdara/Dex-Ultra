@@ -30,20 +30,15 @@ writefile("DexIcons.json", game:GetService("HttpService"):JSONEncode({
 local familyPath = getcustomasset("DexIcons.json")
 ```
 
-## Use with RichText
+## Use
+
+Set the font with `FontFace` (a `<font family>` rich-text tag does not pick up custom font files) and type the icon name as the text:
 
 ```lua
 local label = Instance.new("TextLabel")
-label.RichText = true
-label.TextSize = 16
-label.Text = '<font family="' .. familyPath .. '">gear</font> Settings'
-```
-
-Or set the whole label to the font and type only the name:
-
-```lua
 label.FontFace = Font.new(familyPath)
 label.Text = "window_close" -- or "close"
+label.TextSize = 16
 ```
 
 ## Class icon fonts (color)
