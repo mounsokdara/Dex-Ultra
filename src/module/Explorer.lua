@@ -641,7 +641,7 @@ local function main()
 			local node = tree[index + Explorer.Index]
 			if not node or selection.Map[node] or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
 
-			newEntry.Indent.BackgroundColor3 = Settings.Theme.Button
+			newEntry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
 			newEntry.Indent.BorderSizePixel = 0
 			newEntry.Indent.BackgroundTransparency = 0
 		end)
@@ -787,7 +787,7 @@ local function main()
 					entry.Indent.BackgroundTransparency = 0
 				else
 					if Lib.CheckMouseInGui(entry) then
-						entry.Indent.BackgroundColor3 = Settings.Theme.Button
+						entry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
 					else
 						entry.Indent.BackgroundTransparency = 1
 					end
