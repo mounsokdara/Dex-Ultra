@@ -206,12 +206,22 @@ local function main()
 		return nil
 	end
 
-	-- Float noise such as 0.99999999999999989 or 1.677788778987 is cleaned for display/edit.
-	-- ~10 significant digits is enough for Roblox properties and avoids super-long decimals.
+	-- Float noise such as 0.99999999999999989 or 0.8766776664 is cleaned for display/edit.
+	-- Prefer Settings.Properties.NumberRounding when set; otherwise ~6 significant decimals.
 	local function cleanNumber(num)
 		local n = tonumber(num)
 		if not n then return tostring(num) end
 		if n == 0 then return "0" end
+		local places = (Settings.Properties and Settings.Properties.NumberRounding) or 6
+		if places and places > 0 then
+			local s = ("%." .. tostring(places) .. "f"):format(n)
+			-- Strip trailing zeros after decimal
+			if s:find(".", 1, true) then
+				s = s:gsub("0+$", ""):gsub("%.$", "")
+			end
+			if s == "" or s == "-" then return "0" end
+			return s
+		end
 		local s = ("%.10g"):format(n)
 		return tostring(tonumber(s))
 	end
@@ -1370,11 +1380,6 @@ local function main()
 					valueBox.Text = "["..Lib.ColorToBytes(propVal).."]"
 				elseif typeData.Category == "Enum" then
 					valueBox.Text = propVal.Name
-				elseif Properties.RoundableTypes[typeName] and Settings.Properties.NumberRounding then
-					local rawStr = Properties.ValueToString(prop,propVal)
-					valueBox.Text = rawStr:gsub("-?%d+%.%d+",function(num)
-						return tostring(tonumber(("%."..Settings.Properties.NumberRounding.."f"):format(num)))
-					end)
 				else
 					valueBox.Text = Properties.ValueToString(prop,propVal)
 				end
