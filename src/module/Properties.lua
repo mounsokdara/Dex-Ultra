@@ -206,6 +206,17 @@ local function main()
 		return nil
 	end
 
+	-- Float noise such as 0.99999999999999989 is shown as 1: numbers are cut to 14 significant digits.
+	local function cleanNumber(num)
+		return tostring(tonumber(("%.14g"):format(num)))
+	end
+
+	local function cleanNumbers(text)
+		text = text:gsub("-?%d+%.%d+[eE][-+]?%d+",cleanNumber)
+		text = text:gsub("-?%d+%.%d+",cleanNumber)
+		return text
+	end
+
 	Properties.ValueToString = function(prop,val)
 		local typeData = prop.ValueType
 		local typeName = typeData.Name
@@ -213,9 +224,12 @@ local function main()
 		if typeName == "Color3" then
 			return Lib.ColorToBytes(val)
 		elseif typeName == "NumberRange" then
-			return val.Min..", "..val.Max
+			return cleanNumbers(val.Min..", "..val.Max)
 		end
 
+		if Properties.RoundableTypes[typeName] then
+			return cleanNumbers(tostring(val))
+		end
 		return tostring(val)
 	end
 
