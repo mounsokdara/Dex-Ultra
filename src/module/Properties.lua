@@ -206,14 +206,20 @@ local function main()
 		return nil
 	end
 
-	-- Float noise such as 0.99999999999999989 is shown as 1: numbers are cut to 14 significant digits.
+	-- Float noise such as 0.99999999999999989 or 1.677788778987 is cleaned for display/edit.
+	-- ~10 significant digits is enough for Roblox properties and avoids super-long decimals.
 	local function cleanNumber(num)
-		return tostring(tonumber(("%.14g"):format(num)))
+		local n = tonumber(num)
+		if not n then return tostring(num) end
+		if n == 0 then return "0" end
+		local s = ("%.10g"):format(n)
+		return tostring(tonumber(s))
 	end
 
 	local function cleanNumbers(text)
-		text = text:gsub("-?%d+%.%d+[eE][-+]?%d+",cleanNumber)
-		text = text:gsub("-?%d+%.%d+",cleanNumber)
+		text = text:gsub("-?%d*%.?%d+[eE][-+]?%d+", cleanNumber)
+		text = text:gsub("-?%d+%.%d+", cleanNumber)
+		text = text:gsub("-?%.%d+", cleanNumber)
 		return text
 	end
 
