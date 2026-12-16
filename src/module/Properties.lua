@@ -1,4 +1,3 @@
-
 local Main,Lib,Apps,Settings
 local Explorer, Properties, ScriptViewer, Notebook
 local API,RMD,env,service,plr,create,createSimple
@@ -219,7 +218,7 @@ local function main()
 			if s:find(".", 1, true) then
 				s = s:gsub("0+$", ""):gsub("%.$", "")
 			end
-			if s == "" or s == "-" then return "0" end
+			if s == "" or s == "-" or s == "-0" then return "0" end
 			return s
 		end
 		local s = ("%.10g"):format(n)
@@ -227,9 +226,11 @@ local function main()
 	end
 
 	local function cleanNumbers(text)
-		text = text:gsub("-?%d*%.?%d+[eE][-+]?%d+", cleanNumber)
-		text = text:gsub("-?%d+%.%d+", cleanNumber)
-		text = text:gsub("-?%.%d+", cleanNumber)
+		-- Scientific notation first (1e-05, 1.5e+10), then plain numbers in ONE pass.
+		-- The old version ran a separate ".5" pass after the "0.5" pass, so the same
+		-- decimal got matched twice and every refresh added another 0 (10.5 -> 100.5).
+		text = text:gsub("%-?%d*%.?%d+[eE][-+]?%d+", cleanNumber)
+		text = text:gsub("%-?%d*%.?%d+", cleanNumber)
 		return text
 	end
 
