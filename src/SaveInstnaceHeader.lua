@@ -955,7 +955,6 @@ local function forcedXml(first, filename, extra)
     if ok then
         return result
     end
-    status("Save failed: " .. tostring(result), true)
     notify("Own SaveInstance failed: " .. tostring(result))
     if nativeSave then
         notify("Trying the executor's native saveinstance...")
