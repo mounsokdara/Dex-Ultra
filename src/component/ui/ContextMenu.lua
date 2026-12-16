@@ -253,7 +253,7 @@ local function main()
 
 					newEntry.InputBegan:Connect(function(input)
 						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 0
+							newEntry.BackgroundTransparency = 0.7
 						end
 					end)
 
