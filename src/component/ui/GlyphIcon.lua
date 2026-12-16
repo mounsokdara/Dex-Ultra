@@ -24,7 +24,7 @@ local function main()
 		local funcs = {}
 
 		-- Bump when any font under src/assets/fonts/icons/ changes so executors don't keep a stale cached copy.
-		local fontVersion = "4"
+		local fontVersion = "5"
 		local baseUrl = "https://raw.githubusercontent.com/" .. Main.GitRepoName .. "/main/src/assets/fonts/icons/"
 
 		local families = {}
