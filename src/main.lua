@@ -1160,7 +1160,7 @@ Main = (function()
 
 		app.Main.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				app.Main.BackgroundTransparency = 0
+				app.Main.BackgroundTransparency = 0.7
 				app.Main.BackgroundColor3 = Settings.Theme.ButtonHover
 			end
 		end)

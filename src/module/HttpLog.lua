@@ -722,20 +722,20 @@ local function main()
 		make("UIPadding", {PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9)}, b)
 		make("UICorner", {CornerRadius = UDim.new(0, 4)}, b)
 		b.MouseEnter:Connect(function()
-			if not Lib.IsDisabled(b) then tween(b, {BackgroundColor3 = colors.hover}, 0.1) end
+			if not Lib.IsDisabled(b) then tween(b, {BackgroundColor3 = colors.hover, BackgroundTransparency = 0.7}, 0.1) end
 		end)
 		b.MouseLeave:Connect(function()
-			tween(b, {BackgroundColor3 = baseColor(b)}, 0.2)
+			tween(b, {BackgroundColor3 = baseColor(b), BackgroundTransparency = 0}, 0.2)
 		end)
 		b.InputBegan:Connect(function(i)
 			if Lib.IsDisabled(b) then return end
 			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-				tween(b, {BackgroundColor3 = colors.press}, 0.05)
+				tween(b, {BackgroundColor3 = colors.press, BackgroundTransparency = 0}, 0.05)
 			end
 		end)
 		b.InputEnded:Connect(function(i)
 			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-				tween(b, {BackgroundColor3 = baseColor(b)}, 0.25)
+				tween(b, {BackgroundColor3 = baseColor(b), BackgroundTransparency = 0}, 0.25)
 			end
 		end)
 		b.Activated:Connect(function()

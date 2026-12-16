@@ -402,7 +402,7 @@ local function main()
 				end)
 			end
 			b.MouseEnter:Connect(function()
-				if not Lib.IsDisabled(b) then tween(hover, 0, 0.1) end
+				if not Lib.IsDisabled(b) then tween(hover, 0.7, 0.1) end
 			end)
 			b.MouseLeave:Connect(function() tween(normal, 0.2, 0.2) end)
 			b.InputBegan:Connect(function(i)
@@ -880,7 +880,7 @@ local function main()
 		win.Elements.Error.Text = ""
 		win.Elements.NameBox:SetText(filename or "")
 		
-		win.Elements.SaveButton:SetDisabled(win.Elements.NameBox:GetText() == 0)
+		win.Elements.SaveButton:SetDisabled(#win.Elements.NameBox:GetText() == 0)
 		
 		win:Show()
 	end
