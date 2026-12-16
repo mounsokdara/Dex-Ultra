@@ -1,3 +1,4 @@
+
 local Main,Lib,Apps,Settings
 local Explorer, Properties, ScriptViewer, ModelViewer, Notebook
 local API,RMD,env,service,plr,create,createSimple
@@ -725,9 +726,9 @@ local function main()
 			if not node or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
 
 			if input.UserInputType == Enum.UserInputType.Touch then
-				Explorer.MiscIcons:DisplayByKey(newEntry.Indent.Expand.Icon, expanded[node] and "Collapse_Over" or "Expand_Over")
+				Explorer.MiscIcons:DisplayArrow(newEntry.Indent.Expand.Icon, expanded[node] and true or false, true)
 			elseif input.UserInputType == Enum.UserInputType.MouseMovement then
-				Explorer.MiscIcons:DisplayByKey(newEntry.Indent.Expand.Icon, expanded[node] and "Collapse_Over" or "Expand_Over")
+				Explorer.MiscIcons:DisplayArrow(newEntry.Indent.Expand.Icon, expanded[node] and true or false, true)
 			end
 		end)
 
@@ -736,9 +737,9 @@ local function main()
 			if not node or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
 
 			if input.UserInputType == Enum.UserInputType.Touch then
-				Explorer.MiscIcons:DisplayByKey(newEntry.Indent.Expand.Icon, expanded[node] and "Collapse" or "Expand")
+				Explorer.MiscIcons:DisplayArrow(newEntry.Indent.Expand.Icon, expanded[node] and true or false, false)
 			elseif input.UserInputType == Enum.UserInputType.MouseMovement then
-				Explorer.MiscIcons:DisplayByKey(newEntry.Indent.Expand.Icon, expanded[node] and "Collapse" or "Expand")
+				Explorer.MiscIcons:DisplayArrow(newEntry.Indent.Expand.Icon, expanded[node] and true or false, false)
 			end
 		end)
 
@@ -801,9 +802,9 @@ local function main()
 
 				if #node > 0 and expanded[node] ~= 0 then
 					if Lib.CheckMouseInGui(entry.Indent.Expand) then
-						Explorer.MiscIcons:DisplayByKey(entry.Indent.Expand.Icon, expanded[node] and "Collapse_Over" or "Expand_Over")
+						Explorer.MiscIcons:DisplayArrow(entry.Indent.Expand.Icon, expanded[node] and true or false, true)
 					else
-						Explorer.MiscIcons:DisplayByKey(entry.Indent.Expand.Icon, expanded[node] and "Collapse" or "Expand")
+						Explorer.MiscIcons:DisplayArrow(entry.Indent.Expand.Icon, expanded[node] and true or false, false)
 					end
 					entry.Indent.Expand.Visible = true
 				else

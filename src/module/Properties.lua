@@ -1,3 +1,4 @@
+
 local Main,Lib,Apps,Settings
 local Explorer, Properties, ScriptViewer, Notebook
 local API,RMD,env,service,plr,create,createSimple
@@ -727,7 +728,7 @@ local function main()
 
 			local fullName = (prop.CategoryName and "CAT_"..prop.CategoryName) or prop.Class.."."..prop.Name..(prop.SubName or "")
 
-			Main.MiscIcons:DisplayByKey(newEntry.NameFrame.Expand.Icon, expanded[fullName] and "Collapse_Over" or "Expand_Over")
+			Main.MiscIcons:DisplayArrow(newEntry.NameFrame.Expand.Icon, expanded[fullName] and true or false, true)
 		end)
 
 		nameFrame.Expand.InputEnded:Connect(function(input)
@@ -736,7 +737,7 @@ local function main()
 
 			local fullName = (prop.CategoryName and "CAT_"..prop.CategoryName) or prop.Class.."."..prop.Name..(prop.SubName or "")
 
-			Main.MiscIcons:DisplayByKey(newEntry.NameFrame.Expand.Icon, expanded[fullName] and "Collapse" or "Expand")
+			Main.MiscIcons:DisplayArrow(newEntry.NameFrame.Expand.Icon, expanded[fullName] and true or false, false)
 		end)
 
 		Lib.BindTap(nameFrame.Expand, function()
@@ -1549,9 +1550,9 @@ local function main()
 
 					if prop.CategoryName or Properties.ExpandableTypes[prop.ValueType and prop.ValueType.Name] or Properties.ExpandableProps[gName] then
 						if Lib.CheckMouseInGui(expand) then
-							Main.MiscIcons:DisplayByKey(expand.Icon, expanded[gName] and "Collapse_Over" or "Expand_Over")
+							Main.MiscIcons:DisplayArrow(expand.Icon, expanded[gName] and true or false, true)
 						else
-							Main.MiscIcons:DisplayByKey(expand.Icon, expanded[gName] and "Collapse" or "Expand")
+							Main.MiscIcons:DisplayArrow(expand.Icon, expanded[gName] and true or false, false)
 						end
 						expand.Visible = true
 					else
