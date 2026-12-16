@@ -147,13 +147,19 @@ local function main()
 				return
 			end
 			local tint, fade = obj:GetAttribute("GlyphTint") or Color3.new(1, 1, 1), 0
+			-- GlyphColor replaces the layer colors outright (used by the expand arrows so every state is the same gray).
+			local override = obj:GetAttribute("GlyphColor")
 			if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
 				tint, fade = obj.ImageColor3, obj.ImageTransparency
 			end
 			for order, layer in ipairs(state.Layers) do
 				local label = holder:FindFirstChild("L" .. order)
 				if label then
-					label.TextColor3 = Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B)
+					if override then
+						label.TextColor3 = override
+					else
+						label.TextColor3 = Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B)
+					end
 					label.TextTransparency = 1 - (1 - layer.Transparency) * (1 - fade)
 				end
 			end

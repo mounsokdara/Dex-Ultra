@@ -1256,6 +1256,14 @@ local function main()
 			end
 		end
 
+		-- Expand/collapse arrow: always the same glyph and color, hover only darkens it.
+		-- (The *_Over cells had a different color, one was missing and fell back to the bitmap, so the arrow flickered/rotated.)
+		local arrowNormal, arrowHover = Color3.fromRGB(110, 110, 110), Color3.fromRGB(30, 30, 30)
+		funcs.DisplayArrow = function(self, obj, isExpanded, hovered)
+			obj:SetAttribute("GlyphColor", hovered and arrowHover or arrowNormal)
+			self:DisplayByKey(obj, isExpanded and "Collapse" or "Expand")
+		end
+
 		funcs.IconDehash = function(self, _id)
 			return math.floor(_id / 14 % 14), math.floor(_id % 14)
 		end
