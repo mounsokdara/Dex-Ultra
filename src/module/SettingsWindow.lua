@@ -184,20 +184,24 @@ local function main()
 			win.Alignable = false
 			win.Resizable = false
 			win:SetTitle("Apply Current Settings")
-			win:SetSize(300,115)
+			win:SetSize(300,120)
 
 			local reloadButton = Lib.Button.new()
 			local nameLabel = Lib.Label.new()
-			nameLabel.Text = "By applying current settings requires reload.\nAny unsaved progress will be lost.\nAre you sure?"
-			nameLabel.Position = UDim2.new(0,30,0,20)
-			nameLabel.Size = UDim2.new(0,40,0,20)
+			nameLabel.Text = "Applying these settings requires a reload.\nAny unsaved progress will be lost.\nAre you sure?"
+			-- Full-width, centered, wrapped text (it used to be a 40px wide label, so the lines spilled out sideways).
+			nameLabel.Position = UDim2.new(0,10,0,8)
+			nameLabel.Size = UDim2.new(1,-20,0,54)
+			nameLabel.TextXAlignment = Enum.TextXAlignment.Center
+			nameLabel.TextYAlignment = Enum.TextYAlignment.Center
+			nameLabel.TextWrapped = true
 			win:Add(nameLabel)
 
 			local cancelButton = Lib.Button.new()
 			cancelButton.AnchorPoint = Vector2.new(1,1)
 			cancelButton.Text = "Apply Later"
 			cancelButton.Position = UDim2.new(1,-5,1,-5)
-			cancelButton.Size = UDim2.new(0.5,-10,0,20)
+			cancelButton.Size = UDim2.new(0.5,-8,0,22)
 			cancelButton.OnClick:Connect(function()
 				win:Close()
 			end)
@@ -206,7 +210,7 @@ local function main()
 			reloadButton.Text = "Apply Now"
 			reloadButton.AnchorPoint = Vector2.new(0,1)
 			reloadButton.Position = UDim2.new(0,5,1,-5)
-			reloadButton.Size = UDim2.new(0.5,-5,0,20)
+			reloadButton.Size = UDim2.new(0.5,-8,0,22)
 			reloadButton.OnClick:Connect(function()
 				Main.Reinit()
 			end)
