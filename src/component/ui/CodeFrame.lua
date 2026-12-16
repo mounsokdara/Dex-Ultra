@@ -1165,10 +1165,6 @@ local function main()
 				local function pressing(i)
 					return not Lib.IsDisabled(b) and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1)
 				end
-				b.MouseEnter:Connect(function()
-					if not Lib.IsDisabled(b) then tweenTo(b, {BackgroundTransparency = 0.85}, 0.12) end
-				end)
-				b.MouseLeave:Connect(function() tweenTo(b, {BackgroundTransparency = 1}, 0.2) end)
 				b.InputBegan:Connect(function(i)
 					if pressing(i) then tweenTo(b, {BackgroundTransparency = 0.65}, 0.06) end
 				end)

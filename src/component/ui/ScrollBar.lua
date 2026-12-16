@@ -216,12 +216,6 @@ local function main()
 				end
 			end)
 
-			scrollThumb.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-					scrollThumb.BackgroundTransparency = 0
-				end
-			end)
-
 			scrollThumbFrame.InputBegan:Connect(function(input)
 				local tracker = Lib.NewTracker(input)
 				if tracker and not Lib.TrackerInGui(tracker, scrollThumb) then

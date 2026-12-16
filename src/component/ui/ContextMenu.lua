@@ -251,18 +251,6 @@ local function main()
 						end
 					end
 
-					newEntry.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 0.7
-						end
-					end)
-
-					newEntry.InputEnded:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 1
-						end
-					end)
-
 					newEntry.Visible = true
 					map[item] = newEntry
 					newEntry.Parent = contextList

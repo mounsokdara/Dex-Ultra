@@ -86,13 +86,11 @@ local function main()
 		bg = theme("Main1", Color3.fromRGB(52,52,52)),
 		deep = Color3.fromRGB(252,252,252),
 		button = theme("Button", Color3.fromRGB(60,60,60)),
-		hover = theme("ButtonHover", Color3.fromRGB(68,68,68)),
 		press = theme("ButtonPress", Color3.fromRGB(40,40,40)),
 		selected = theme("ListSelection", Color3.fromRGB(11,90,175)),
 		text = theme("Text", Color3.new(0,0,0)),
 		dim = Color3.fromRGB(160,160,160),
 		row = Color3.fromRGB(247,247,247),
-		rowHover = Color3.fromRGB(237,237,237),
 		ok = Color3.fromRGB(98,200,105),
 		warn = Color3.fromRGB(235,200,80),
 		orange = Color3.fromRGB(240,150,70),
@@ -721,23 +719,6 @@ local function main()
 		}, parent)
 		make("UIPadding", {PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9)}, b)
 		make("UICorner", {CornerRadius = UDim.new(0, 4)}, b)
-		b.MouseEnter:Connect(function()
-			if not Lib.IsDisabled(b) then tween(b, {BackgroundColor3 = colors.hover, BackgroundTransparency = 0.7}, 0.1) end
-		end)
-		b.MouseLeave:Connect(function()
-			tween(b, {BackgroundColor3 = baseColor(b), BackgroundTransparency = 0}, 0.2)
-		end)
-		b.InputBegan:Connect(function(i)
-			if Lib.IsDisabled(b) then return end
-			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-				tween(b, {BackgroundColor3 = colors.press, BackgroundTransparency = 0}, 0.05)
-			end
-		end)
-		b.InputEnded:Connect(function(i)
-			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-				tween(b, {BackgroundColor3 = baseColor(b), BackgroundTransparency = 0}, 0.25)
-			end
-		end)
 		b.Activated:Connect(function()
 			if Lib.IsDisabled(b) then return end
 			onClick(b)
@@ -793,12 +774,6 @@ local function main()
 		make("TextLabel", labelProps({Name = "Method", Position = UDim2.new(0, 48, 0, 0), Size = UDim2.new(0, 46, 1, 0), Font = Enum.Font.SourceSansSemibold, TextSize = 13}), row)
 		make("TextLabel", labelProps({Name = "Url", Position = UDim2.new(0, 96, 0, 0), Size = UDim2.new(1, -156, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd}), row)
 		make("TextLabel", labelProps({Name = "Time", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 0), Size = UDim2.new(0, 54, 1, 0), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = colors.dim, TextSize = 13}), row)
-		row.MouseEnter:Connect(function()
-			if selected ~= e then tween(row, {BackgroundColor3 = colors.rowHover}, 0.1) end
-		end)
-		row.MouseLeave:Connect(function()
-			if selected ~= e then tween(row, {BackgroundColor3 = colors.row}, 0.2) end
-		end)
 		row.InputBegan:Connect(function(input)
 			if onListTap then onListTap(input) end
 		end)

@@ -55,7 +55,6 @@ local function main()
 			
 			local guiMain = self.GuiElems.Main
 			
-			resizer.MouseEnter:Connect(function() vis.BackgroundTransparency = 0.5 end)
 			resizer.MouseButton1Down:Connect(function() pressing = true vis.BackgroundTransparency = 0.5 end)
 			resizer.MouseButton1Up:Connect(function() pressing = false vis.BackgroundTransparency = 1 end)
 			
@@ -462,15 +461,8 @@ local function main()
 			local mouse = Main.Mouse
 			local windows = side.Windows
 
-			resizer.MouseEnter:Connect(function() resizer.BackgroundColor3 = theme.MainColor2 end)
-			resizer.MouseButton1Down:Connect(function() pressing = true resizer.BackgroundColor3 = theme.MainColor2 end)
+			resizer.MouseButton1Down:Connect(function() pressing = true resizer.BackgroundColor3 = theme.Highlight end)
 			resizer.MouseButton1Up:Connect(function() pressing = false resizer.BackgroundColor3 = theme.Button end)
-
-			resizer.InputBegan:Connect(function(input)
-				if not side.Resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-					resizer.BackgroundColor3 = theme.MainColor2
-				end
-			end)
 
 			local offX, offY
 			Lib.BindDrag(resizer, {
@@ -479,7 +471,7 @@ local function main()
 					offX = (tracker.Touch and input.Position.X or mouse.X) - resizer.AbsolutePosition.X
 					offY = (tracker.Touch and input.Position.Y or mouse.Y) - resizer.AbsolutePosition.Y
 					side.Resizing = resizer
-					resizer.BackgroundColor3 = theme.MainColor2
+					resizer.BackgroundColor3 = theme.Highlight
 				end,
 				OnEnd = function()
 					side.Resizing = false
@@ -1010,8 +1002,8 @@ local function main()
 			local rightToggle = leftToggle:Clone()
 			rightToggle.Name = "RightToggle"
 			rightToggle.Position = UDim2.new(1,-16,0,-36)
-			Lib.ButtonAnim(leftToggle,{Mode = 2,PressColor = Color3.fromRGB(253,253,253)})
-			Lib.ButtonAnim(rightToggle,{Mode = 2,PressColor = Color3.fromRGB(253,253,253)})
+			Lib.Hover(leftToggle)
+			Lib.Hover(rightToggle)
 
 			leftToggle.MouseButton1Click:Connect(function()
 				static.ToggleSide("left")

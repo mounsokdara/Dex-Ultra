@@ -367,7 +367,7 @@ local function main()
 
 	Lib.CreateHistoryBar = function(gui)
 		local H = Lib.History
-		local normal, hover = Color3.fromRGB(243,243,243), Color3.fromRGB(68,68,68)
+		local normal = Color3.fromRGB(243,243,243)
 
 		local function make(name, anchorX, posX, action)
 			local b = Instance.new("TextButton")
@@ -401,10 +401,6 @@ local function main()
 					game:GetService("TweenService"):Create(b, TweenInfo.new(time), {BackgroundColor3 = c, BackgroundTransparency = transp}):Play()
 				end)
 			end
-			b.MouseEnter:Connect(function()
-				if not Lib.IsDisabled(b) then tween(hover, 0.7, 0.1) end
-			end)
-			b.MouseLeave:Connect(function() tween(normal, 0.2, 0.2) end)
 			b.InputBegan:Connect(function(i)
 				if Lib.IsDisabled(b) then return end
 				if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -611,81 +607,67 @@ local function main()
 		while tick() - start < s do signalWait(renderStepped) end
 	end
 
-	Lib.ButtonAnim = function(button,data)
-		local holding = false
-		local disabled = false
-		local mode = data and data.Mode or 1
-		local control = {}
+	-- One hover for every button: a black shade that exists only while hovered or pressed,
+	-- so it never overwrites a button's own color and nothing is left behind.
+	local hoverSkip = {TopBar = true, Resizer = true, WindowResizer = true, North = true, South = true, East = true, West = true,
+		NorthEast = true, NorthWest = true, SouthEast = true, SouthWest = true, Expand = true, Hit = true, GripHit = true}
+	local hoverBound = setmetatable({}, {__mode = "k"})
 
-		if mode == 2 then
-			local lerpTo = data.LerpTo or Color3.new(0,0,0)
-			local delta = data.LerpDelta or 0.2
-			control.StartColor = data.StartColor or button.BackgroundColor3
-			control.PressColor = data.PressColor or control.StartColor:lerp(lerpTo,delta)
-			control.HoverColor = data.HoverColor or control.StartColor:lerp(control.PressColor,0.6)
-			control.OutlineColor = data.OutlineColor
+	Lib.Hover = function(button)
+		if hoverBound[button] or not button:IsA("GuiButton") or hoverSkip[button.Name] then return end
+		hoverBound[button] = true
+
+		local function update()
+			local shade = button:FindFirstChild("HoverShade")
+			local state = button.GuiState
+			local active = (state == Enum.GuiState.Hover or state == Enum.GuiState.Press)
+				and not button:GetAttribute("HoverOff")
+				and not (Lib.IsDisabled and Lib.IsDisabled(button))
+				and button.AbsoluteSize.Y <= 90
+				and not button:FindFirstChildWhichIsA("UIGridStyleLayout")
+			if not active then
+				if shade then shade:Destroy() end
+				return
+			end
+			if not shade then
+				shade = Instance.new("Frame")
+				shade.Name = "HoverShade"
+				shade.BorderSizePixel = 0
+				shade.BackgroundColor3 = Settings.Theme.ButtonHover
+				shade.ZIndex = button.ZIndex
+				shade.Size = UDim2.fromScale(1, 1)
+				local padding = button:FindFirstChildOfClass("UIPadding")
+				if padding then
+					local left, top = padding.PaddingLeft.Offset, padding.PaddingTop.Offset
+					shade.Position = UDim2.fromOffset(-left, -top)
+					shade.Size = UDim2.new(1, left + padding.PaddingRight.Offset, 1, top + padding.PaddingBottom.Offset)
+				end
+				local corner = button:FindFirstChildOfClass("UICorner")
+				if corner then corner:Clone().Parent = shade end
+				shade.Parent = button
+			end
+			shade.BackgroundTransparency = state == Enum.GuiState.Press and 0.8 or 0.88
 		end
 
-		button.InputBegan:Connect(function(input)
-			if disabled or Lib.IsDisabled(button) then return end
+		button.AutoButtonColor = false
+		button:GetPropertyChangedSignal("GuiState"):Connect(update)
+		button:GetAttributeChangedSignal("HoverOff"):Connect(update)
+	end
 
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				if not holding then
-					if mode == 1 then
-						button.BackgroundTransparency = 0.4
-					elseif mode == 2 then
-						button.BackgroundColor3 = control.HoverColor
-					end
-				end
-			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				holding = true
-				if mode == 1 then
-					button.BackgroundTransparency = 0
-				elseif mode == 2 then
-					button.BackgroundColor3 = control.PressColor
-					if control.OutlineColor then button.BorderColor3 = control.PressColor end
-				end
-			end
-		end)
+	-- Applies the hover to every button under a gui, including ones created later.
+	Lib.AutoHover = function(root)
+		if hoverBound[root] then return end
+		hoverBound[root] = true
+		for _, child in ipairs(root:GetDescendants()) do Lib.Hover(child) end
+		root.DescendantAdded:Connect(Lib.Hover)
+	end
 
-		button.InputEnded:Connect(function(input)
-			if disabled then return end
-
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				if not holding then
-					if mode == 1 then
-						button.BackgroundTransparency = 1
-					elseif mode == 2 then
-						button.BackgroundColor3 = control.StartColor
-					end
-				end
-			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				holding = false
-				if mode == 1 then
-					button.BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.4 or 1
-				elseif mode == 2 then
-					button.BackgroundColor3 = Lib.CheckMouseInGui(button) and control.HoverColor or control.StartColor
-					if control.OutlineColor then button.BorderColor3 = control.OutlineColor end
-				end
-			end
-		end)
-
-		control.Disable = function()
-			disabled = true
-			holding = false
-
-			if mode == 1 then
-				button.BackgroundTransparency = 1
-			elseif mode == 2 then
-				button.BackgroundColor3 = control.StartColor
-			end
-		end
-
-		control.Enable = function()
-			disabled = false
-		end
-
-		return control
+	Lib.ButtonAnim = function(button)
+		Lib.Hover(button)
+		return {
+			Disable = function() button:SetAttribute("HoverOff", true) end,
+			Enable = function() button:SetAttribute("HoverOff", false) end,
+		}
 	end
 
 	Lib.FindAndRemove = function(t,item)
@@ -1609,12 +1591,8 @@ local function main()
 			end
 
 			okButton.MouseButton1Click:Connect(function() newMt.OnSelect:Fire(chosenColor) window:Close() end)
-			okButton.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then okButton.BackgroundTransparency = 0.4 end end)
-			okButton.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then okButton.BackgroundTransparency = 0 end end)
 
 			cancelButton.MouseButton1Click:Connect(function() newMt.OnCancel:Fire() window:Close() end)
-			cancelButton.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then cancelButton.BackgroundTransparency = 0.4 end end)
-			cancelButton.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then cancelButton.BackgroundTransparency = 0 end end)
 
 			updateColor()
 
@@ -2042,11 +2020,6 @@ local function main()
 				end
 			end)
 
-			local function buttonAnimations(button,inverse)
-				button.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then button.BackgroundTransparency = (inverse and 0.5 or 0.4) end end)
-				button.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then button.BackgroundTransparency = (inverse and 1 or 0) end end)
-			end
-
 			numberLine.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and #points < 20 then
 
@@ -2104,9 +2077,6 @@ local function main()
 				window:Close()
 			end)
 
-			buttonAnimations(deleteButton)
-			buttonAnimations(resetButton)
-			buttonAnimations(closeButton)
 
 			placePoints()
 			redraw()
@@ -2305,11 +2275,6 @@ local function main()
 			end
 			newMt.SetSequence = loadSequence
 
-			local function buttonAnimations(button,inverse)
-				button.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then button.BackgroundTransparency = (inverse and 0.5 or 0.4) end end)
-				button.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then button.BackgroundTransparency = (inverse and 1 or 0) end end)
-			end
-
 			colorLine.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and #colors < 20 then
 					local maxSize = colorLine.AbsoluteSize.X - 1
@@ -2424,9 +2389,6 @@ local function main()
 				window:Close()
 			end)
 
-			buttonAnimations(deleteButton)
-			buttonAnimations(resetButton)
-			buttonAnimations(closeButton)
 
 			placeArrows()
 			redraw()
@@ -2550,10 +2512,6 @@ local function main()
 	Lib.Frame = Main.LoadModule("Frame", Lib)
 
 	Lib.Button = Main.LoadModule("Button", Lib)
-	-- Prefer component Anim when present; Lib.ButtonAnim stays for early callers.
-	if Lib.Button and Lib.Button.Anim then
-		Lib.ButtonAnim = Lib.Button.Anim
-	end
 
 	Lib.Notify = Main.LoadModule("Notify", Lib)
 	Lib.MobileSelectorHandle = Main.LoadModule("MobileSelectorHandle", Lib)

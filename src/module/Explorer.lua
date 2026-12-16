@@ -637,22 +637,6 @@ local function main()
 
 		local isRenaming = false
 
-		newEntry.InputBegan:Connect(function(input)
-			local node = tree[index + Explorer.Index]
-			if not node or selection.Map[node] or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
-
-			newEntry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
-			newEntry.Indent.BorderSizePixel = 0
-			newEntry.Indent.BackgroundTransparency = 0.7
-		end)
-
-		newEntry.InputEnded:Connect(function(input)
-			local node = tree[index + Explorer.Index]
-			if not node or selection.Map[node] or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
-
-			newEntry.Indent.BackgroundTransparency = 1
-		end)
-
 		newEntry.MouseButton1Down:Connect(function()
 
 		end)
@@ -786,12 +770,7 @@ local function main()
 					entry.Indent.BorderSizePixel = 0
 					entry.Indent.BackgroundTransparency = 0
 				else
-					if Lib.CheckMouseInGui(entry) then
-						entry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
-						entry.Indent.BackgroundTransparency = 0.7
-					else
-						entry.Indent.BackgroundTransparency = 1
-					end
+					entry.Indent.BackgroundTransparency = 1
 				end
 
 				if node == renamingNode then

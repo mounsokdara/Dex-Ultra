@@ -91,7 +91,7 @@ DefaultSettings = (function()
 			Menu = rgb(255,255,255),
 			ListSelection = rgb(0,162,255),
 			Button = rgb(255,255,255),
-			ButtonHover = rgb(45,45,45),
+			ButtonHover = rgb(0,0,0),
 			ButtonPress = rgb(230,230,230),
 			Highlight = rgb(227,227,227),
 			Text = rgb(0,0,0),
@@ -244,6 +244,7 @@ Main = (function()
 				gui.Parent = service.Players.LocalPlayer:WaitForChild("PlayerGui")
 			end
 		end
+		if Lib and Lib.AutoHover then Lib.AutoHover(gui) end
 	end
 
 	Main.GetInitDeps = function()
@@ -1157,21 +1158,6 @@ Main = (function()
 		local ySize = service.TextService:GetTextSize(data.Name,14,Enum.Font.SourceSans,Vector2.new(62,999999)).Y
 		app.Main.Size = UDim2.new(1,0,0,math.clamp(46+ySize,60,74))
 		app.Main.AppName.Text = data.Name
-
-		app.Main.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				app.Main.BackgroundTransparency = 0.7
-				app.Main.BackgroundColor3 = Settings.Theme.ButtonHover
-			end
-		end)
-		
-
-		app.Main.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				app.Main.BackgroundTransparency = data.Open and 0 or 1
-				app.Main.BackgroundColor3 = Settings.Theme.Button
-			end
-		end)
 
 		app.Main.MouseButton1Click:Connect(function()
 			if data.Open then disable() else enable() end

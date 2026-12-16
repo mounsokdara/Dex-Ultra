@@ -73,6 +73,15 @@ local function main()
 			return faces[fontName]
 		end
 
+		-- Scales down colors that are too bright to read on the light theme.
+		local maxBrightness = 0.6
+		local function darken(color)
+			local brightness = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
+			if brightness <= maxBrightness + 0.005 then return color end
+			local scale = maxBrightness / brightness
+			return Color3.new(color.R * scale, color.G * scale, color.B * scale)
+		end
+
 		local function sizeGlyph(obj)
 			local height = obj.AbsoluteSize.Y
 			if height <= 0 then
@@ -92,9 +101,13 @@ local function main()
 			obj.TextWrapped = false
 			obj.FontFace = getFace("DexIcons")
 			obj.Text = name
+			obj.TextColor3 = darken(obj.TextColor3)
 			sizeGlyph(obj)
 			if not obj:GetAttribute("GlyphSized") then
 				obj:SetAttribute("GlyphSized", true)
+				obj:GetPropertyChangedSignal("TextColor3"):Connect(function()
+					obj.TextColor3 = darken(obj.TextColor3)
+				end)
 				obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 					sizeGlyph(obj)
 				end)
@@ -156,9 +169,9 @@ local function main()
 				local label = holder:FindFirstChild("L" .. order)
 				if label then
 					if override then
-						label.TextColor3 = override
+						label.TextColor3 = darken(override)
 					else
-						label.TextColor3 = Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B)
+						label.TextColor3 = darken(Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B))
 					end
 					label.TextTransparency = 1 - (1 - layer.Transparency) * (1 - fade)
 				end

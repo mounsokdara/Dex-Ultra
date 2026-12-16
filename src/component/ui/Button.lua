@@ -19,88 +19,6 @@ local function initAfterMain()
 end
 
 local function main()
-	-- Hover / press color animation used by themed buttons.
-	local function buttonAnim(button, data)
-		local holding = false
-		local disabled = false
-		local mode = data and data.Mode or 1
-		local control = {}
-
-		if mode == 2 then
-			local lerpTo = data.LerpTo or Color3.new(0, 0, 0)
-			local delta = data.LerpDelta or 0.2
-			control.StartColor = data.StartColor or button.BackgroundColor3
-			control.PressColor = data.PressColor or control.StartColor:lerp(lerpTo, delta)
-			control.HoverColor = data.HoverColor or control.StartColor:lerp(control.PressColor, 0.6)
-			control.OutlineColor = data.OutlineColor
-			control.HoverTransparency = data.HoverTransparency or 0
-		end
-
-		button.InputBegan:Connect(function(input)
-			if disabled or Lib.IsDisabled(button) then return end
-			local t = input.UserInputType
-			if t == Enum.UserInputType.MouseMovement or t == Enum.UserInputType.Touch then
-				if not holding then
-					if mode == 1 then
-						button.BackgroundTransparency = 0.4
-					elseif mode == 2 then
-						button.BackgroundColor3 = control.HoverColor
-						button.BackgroundTransparency = control.HoverTransparency
-					end
-				end
-			elseif t == Enum.UserInputType.MouseButton1 then
-				holding = true
-				if mode == 1 then
-					button.BackgroundTransparency = 0
-				elseif mode == 2 then
-					button.BackgroundColor3 = control.PressColor
-					button.BackgroundTransparency = 0
-					if control.OutlineColor then button.BorderColor3 = control.PressColor end
-				end
-			end
-		end)
-
-		button.InputEnded:Connect(function(input)
-			if disabled then return end
-			local t = input.UserInputType
-			if t == Enum.UserInputType.MouseMovement or t == Enum.UserInputType.Touch then
-				if not holding then
-					if mode == 1 then
-						button.BackgroundTransparency = 1
-					elseif mode == 2 then
-						button.BackgroundColor3 = control.StartColor
-						button.BackgroundTransparency = 0
-					end
-				end
-			elseif t == Enum.UserInputType.MouseButton1 then
-				holding = false
-				if mode == 1 then
-					button.BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.4 or 1
-				elseif mode == 2 then
-					local over = Lib.CheckMouseInGui(button)
-					button.BackgroundColor3 = over and control.HoverColor or control.StartColor
-					button.BackgroundTransparency = over and control.HoverTransparency or 0
-					if control.OutlineColor then button.BorderColor3 = control.OutlineColor end
-				end
-			end
-		end)
-
-		control.Disable = function()
-			disabled = true
-			holding = false
-			if mode == 1 then
-				button.BackgroundTransparency = 1
-			elseif mode == 2 then
-				button.BackgroundColor3 = control.StartColor
-				button.BackgroundTransparency = 0
-			end
-		end
-		control.Enable = function()
-			disabled = false
-		end
-		return control
-	end
-
 	local funcs = {}
 
 	funcs.Trigger = function(self, event, button)
@@ -113,7 +31,7 @@ local function main()
 	funcs.SetDisabled = function(self, dis)
 		self.Disabled = dis and true or false
 		if self.Disabled then
-			if self.Anim then self.Anim:Disable() end
+			if self.Anim then self.Anim.Disable() end
 			self.Gui.TextTransparency = 0.5
 		else
 			if self.Anim then self.Anim.Enable() end
@@ -165,14 +83,7 @@ local function main()
 			AllowedButtons = opts.AllowedButtons or {1},
 		}, mt)
 
-		obj.Anim = buttonAnim(b, {
-			Mode = 2,
-			StartColor = Settings.Theme.Button,
-			HoverColor = Settings.Theme.ButtonHover,
-			HoverTransparency = 0.7,
-			PressColor = Settings.Theme.ButtonPress,
-			OutlineColor = Settings.Theme.Outline2,
-		})
+		obj.Anim = Lib.ButtonAnim(b)
 
 		-- Activated covers mouse + touch; BindTap as mobile fallback; debounce shared.
 		local last = 0
@@ -193,7 +104,7 @@ local function main()
 		return obj
 	end
 
-	return {new = new, Anim = buttonAnim}
+	return {new = new}
 end
 
 return {InitDeps = initDeps, InitAfterMain = initAfterMain, Main = main}
