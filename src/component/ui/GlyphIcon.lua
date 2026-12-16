@@ -23,8 +23,8 @@ local function main()
 	return (function()
 		local funcs = {}
 
-		-- Bump when src/assets/fonts/icons/DexIcons.ttf changes so executors don't keep a stale cached copy.
-		local fontVersion = "3"
+		-- Bump when any font under src/assets/fonts/icons/ changes so executors don't keep a stale cached copy.
+		local fontVersion = "4"
 		local baseUrl = "https://raw.githubusercontent.com/" .. Main.GitRepoName .. "/main/src/assets/fonts/icons/"
 
 		local families = {}
