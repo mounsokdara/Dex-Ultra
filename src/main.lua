@@ -1402,7 +1402,7 @@ Main = (function()
 			Reference = 0,             Cut = 1,                         Cut_Disabled = 2,      Copy = 3,               Copy_Disabled = 4,    Paste = 5,                Paste_Disabled = 6,
 			Delete = 7,                Delete_Disabled = 8,             Group = 9,             Group_Disabled = 10,    Ungroup = 11,         Ungroup_Disabled = 12,    TeleportTo = 13,
 			Rename = 14,               JumpToParent = 15,               Save = 17,             Undo = 20,              Redo = 22,            Expand_Over = 24,         Expand = 25,
-			Collapse_Over = 26,        Collapse = 27,                   SelectChildren = 28,   SelectChildren_Disabled = 29,                 InsertObject = 30,        ViewScript = 31,
+			Collapse_Over = 26,        Collapse = 27,                   SelectChildren = 28,   SelectChildren_Disabled = 29,                 InsertObject = 31,        ViewScript = 30,
 			Play = 36,                 Pause = 37,                      Rename_Disabled = 38,  Empty = 1000
 		})
 		Main.LargeIcons = Lib.IconMap.new("rbxassetid://129589545519436",256,256,32,32)
