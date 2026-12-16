@@ -29,6 +29,7 @@ local function main()
 
 		local families = {}
 		local failed = {}
+		local fontDir = "dex/assets/fonts/ttf/icons/"
 
 		-- Downloads <fontName>.ttf from GitHub once, caches it on disk and returns its custom asset family path (nil if unsupported).
 		local function getFamily(fontName)
@@ -39,9 +40,17 @@ local function main()
 			if failed[fontName] or not (customAsset and writefile and isfile) then
 				return nil
 			end
-			local fontFile = fontName .. "_v" .. fontVersion .. ".ttf"
-			local familyFile = fontName .. "_v" .. fontVersion .. ".json"
+			local fontFile = fontDir .. fontName .. "_v" .. fontVersion .. ".ttf"
+			local familyFile = fontDir .. fontName .. "_v" .. fontVersion .. ".json"
 			local ok = pcall(function()
+				-- SetupFilesystem creates this at startup; the check here is just a fallback in case that didn't run.
+				if type(isfolder) == "function" and type(makefolder) == "function" and not isfolder(fontDir) then
+					makefolder("dex")
+					makefolder("dex/assets")
+					makefolder("dex/assets/fonts")
+					makefolder("dex/assets/fonts/ttf")
+					makefolder(fontDir)
+				end
 				if not isfile(fontFile) then
 					local data = game:HttpGet(baseUrl .. fontName .. ".ttf")
 					assert(#data > 0, "empty font")
