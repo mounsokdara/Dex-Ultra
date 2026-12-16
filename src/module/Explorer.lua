@@ -1,4 +1,3 @@
-
 local Main,Lib,Apps,Settings
 local Explorer, Properties, ScriptViewer, ModelViewer, Notebook
 local API,RMD,env,service,plr,create,createSimple
@@ -643,7 +642,7 @@ local function main()
 
 			newEntry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
 			newEntry.Indent.BorderSizePixel = 0
-			newEntry.Indent.BackgroundTransparency = 0
+			newEntry.Indent.BackgroundTransparency = 0.7
 		end)
 
 		newEntry.InputEnded:Connect(function(input)
@@ -788,6 +787,7 @@ local function main()
 				else
 					if Lib.CheckMouseInGui(entry) then
 						entry.Indent.BackgroundColor3 = Settings.Theme.ButtonHover
+						entry.Indent.BackgroundTransparency = 0.7
 					else
 						entry.Indent.BackgroundTransparency = 1
 					end
