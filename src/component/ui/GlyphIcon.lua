@@ -73,13 +73,17 @@ local function main()
 			return faces[fontName]
 		end
 
-		-- Scales down colors that are too bright to read on the light theme.
+		-- Darkens only icons that are light all over; icons with any darker layer keep their colors.
 		local maxBrightness = 0.6
 		local function darken(color)
 			local brightness = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
-			if brightness <= maxBrightness + 0.005 then return color end
+			if brightness <= maxBrightness then return color end
 			local scale = maxBrightness / brightness
 			return Color3.new(color.R * scale, color.G * scale, color.B * scale)
+		end
+
+		local function isLight(color)
+			return 0.299 * color.R + 0.587 * color.G + 0.114 * color.B > maxBrightness
 		end
 
 		local function sizeGlyph(obj)
@@ -101,13 +105,9 @@ local function main()
 			obj.TextWrapped = false
 			obj.FontFace = getFace("DexIcons")
 			obj.Text = name
-			obj.TextColor3 = darken(obj.TextColor3)
 			sizeGlyph(obj)
 			if not obj:GetAttribute("GlyphSized") then
 				obj:SetAttribute("GlyphSized", true)
-				obj:GetPropertyChangedSignal("TextColor3"):Connect(function()
-					obj.TextColor3 = darken(obj.TextColor3)
-				end)
 				obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 					sizeGlyph(obj)
 				end)
@@ -165,13 +165,20 @@ local function main()
 			if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
 				tint, fade = obj.ImageColor3, obj.ImageTransparency
 			end
+			local lightIcon = true
+			for _, layer in ipairs(state.Layers) do
+				if layer.Transparency < 0.9 and not isLight(layer.Color) then
+					lightIcon = false
+				end
+			end
 			for order, layer in ipairs(state.Layers) do
 				local label = holder:FindFirstChild("L" .. order)
 				if label then
 					if override then
-						label.TextColor3 = darken(override)
+						label.TextColor3 = override
 					else
-						label.TextColor3 = darken(Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B))
+						local color = Color3.new(layer.Color.R * tint.R, layer.Color.G * tint.G, layer.Color.B * tint.B)
+						label.TextColor3 = lightIcon and darken(color) or color
 					end
 					label.TextTransparency = 1 - (1 - layer.Transparency) * (1 - fade)
 				end

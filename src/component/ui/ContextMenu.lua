@@ -95,6 +95,33 @@ local function main()
 				end
 			end)
 
+			-- Backup touch scrolling: takes over only when the list has not moved by itself.
+			local list = self.GuiElems.List
+			local touch, startY, startCanvas, takeover
+			service.UserInputService.InputBegan:Connect(function(input)
+				if input.UserInputType ~= Enum.UserInputType.Touch or not contextGui.Parent then return end
+				self.Dragged = false
+				if Lib.PointInGui(list, input.Position) then
+					touch, startY, startCanvas, takeover = input, input.Position.Y, list.CanvasPosition.Y, false
+				end
+			end)
+			service.UserInputService.InputChanged:Connect(function(input)
+				if input ~= touch then return end
+				local delta = input.Position.Y - startY
+				if math.abs(delta) < 12 then return end
+				self.Dragged = true
+				if not takeover and math.abs(list.CanvasPosition.Y - startCanvas) < 1 then
+					takeover = true
+				end
+				if takeover then
+					local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+					list.CanvasPosition = Vector2.new(0, math.clamp(startCanvas - delta, 0, limit))
+				end
+			end)
+			service.UserInputService.InputEnded:Connect(function(input)
+				if input == touch then touch = nil end
+			end)
+
 			return contextGui
 		end
 
@@ -234,6 +261,7 @@ local function main()
 					if not item.Disabled then
 						if item.OnClick then
 							newEntry.MouseButton1Click:Connect(function()
+								if self.Dragged then return end
 								item.OnClick(item.Name)
 								if not item.NoHide then
 									self:Hide()
