@@ -740,7 +740,8 @@ local function main()
 			Main.MiscIcons:DisplayArrow(newEntry.NameFrame.Expand.Icon, expanded[fullName] and true or false, false)
 		end)
 
-		Lib.BindTap(nameFrame.Expand, function()
+		nameFrame.Expand.Activated:Connect(function()
+			if Lib.IsDisabled(nameFrame.Expand) then return end
 			local prop = viewList[index + Properties.Index]
 			if not prop then return end
 

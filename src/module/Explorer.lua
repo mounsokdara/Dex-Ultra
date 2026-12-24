@@ -727,7 +727,8 @@ local function main()
 			end
 		end)
 
-		Lib.BindTap(newEntry.Indent.Expand, function()
+		newEntry.Indent.Expand.Activated:Connect(function()
+			if Lib.IsDisabled(newEntry.Indent.Expand) then return end
 			local node = tree[index + Explorer.Index]
 			if not node or #node == 0 then return end
 
