@@ -61,48 +61,16 @@ jobs:
             echo "tag=v${version}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Delete existing release and tag
+      # Creates the tag, or moves it to this commit if it already exists.
+      - name: Move tag to current commit
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release_tag.outputs.tag }}
         run: |
-          set -e
-          tag="${{ steps.release_tag.outputs.tag }}"
-          repo="${{ github.repository }}"
-          echo "=== Deleting release/tag: $tag ==="
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
 
-          # Prefer gh (preinstalled on ubuntu-latest runners).
-          if command -v gh >/dev/null 2>&1; then
-            gh release delete "$tag" --yes --cleanup-tag || echo "gh release delete: nothing to delete or failed (continuing)"
-          fi
-
-          # Fallback: delete release by id via API (no multi-line scripts).
-          curl -sS -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${repo}/releases/tags/${tag}" -o /tmp/rel.json || true
-          release_id=$(sed -n 's/.*"id": *\([0-9][0-9]*\).*/\1/p' /tmp/rel.json | head -1)
-          if [ -n "$release_id" ]; then
-            echo "API fallback: deleting release id=$release_id"
-            curl -sS -o /tmp/del_rel.txt -w "DELETE release HTTP %{http_code}\n" -X DELETE \
-              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${repo}/releases/${release_id}" || true
-            cat /tmp/del_rel.txt || true
-          else
-            echo "No release id found for $tag"
-          fi
-
-          # Delete tag ref
-          git tag -d "$tag" 2>/dev/null || true
-          curl -sS -o /tmp/del_tag.txt -w "DELETE tag HTTP %{http_code}\n" -X DELETE \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${repo}/git/refs/tags/${tag}" || true
-          cat /tmp/del_tag.txt || true
-
-          sleep 5
-          echo "=== Delete step done ==="
-
+      # Updates the release for this tag if it exists, otherwise creates it.
       - name: Publish release
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         uses: softprops/action-gh-release@v2
