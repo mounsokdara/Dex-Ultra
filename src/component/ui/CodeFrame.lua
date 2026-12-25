@@ -1210,15 +1210,16 @@ local function main()
 			end)
 			btn("Paste", 3, function()
 				if not self.Editable then return end
-				if readclipboard then
-					local ok, text = pcall(readclipboard)
+				local clipboardReader = readclipboard or getclipboard
+				if clipboardReader then
+					local ok, text = pcall(clipboardReader)
 					if ok and type(text) == "string" and text ~= "" then
 						self:AppendText(text)
 						clipNotify(self, "Pasted")
 					elseif ok then
 						clipNotify(self, "Your clipboard is empty")
 					else
-						clipNotify(self, "readclipboard failed: " .. tostring(text))
+						clipNotify(self, "Clipboard read failed: " .. tostring(text))
 					end
 				else
 					clipNotify(self, "Your executor doesn't support readclipboard due to security reason")
